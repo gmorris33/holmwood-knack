@@ -148,7 +148,7 @@ function hwRenderPanel() {
   $('#' + HW.estView).before(html);
 }
 
-/* ---- HW-JS-07: wiring | v1.0 ---- */
+/* ---- HW-JS-07: wiring | v1.1 ---- */
 function hwRefresh() {
   hwDecorateEstimate();
   hwDecorateRequirements();
@@ -160,3 +160,6 @@ $(document).on('knack-view-render.' + HW.estView + ' knack-view-render.' + HW.re
 $(document).on('knack-cell-update.' + HW.estView + ' knack-cell-update.' + HW.reqView, function () {
   setTimeout(hwRefresh, 300);
 });
+$(document).on('knack-scene-render.' + HW.jobScene, function () { setTimeout(hwRefresh, 100); });
+// v1.1: this file loads after Knack may already have rendered the page, so run once now too
+if ($('#' + HW.estView).length) { setTimeout(hwRefresh, 200); }
