@@ -1,152 +1,160 @@
-/* =========================================================
-   HOLMWOOD ESTIMATING - Knack custom CSS
-   Block: HW-BRAND | v1.4 | 2026-12-23
-   Brand: navy #0B347A, blue #0B6FB6 (from Holmwood logo)
-   Loaded from GitHub by the loader in the Knack JavaScript box - edit here, not in Knack
-   ========================================================= */
+/* =============================================================================
+   HOLMWOOD ESTIMATING - knack.css (loaded from GitHub gmorris33/holmwood-knack)
+   Edit here, never in Knack.
+   ========================================================================== */
 
-/* ---- HW-BRAND-01: base ---- */
+/* ============================================================================
+   HW CSS 0 — v2.0 (2026-12-23): tokens. Colours are Holmwood's (from Roy's
+   logo): navy #0B347A, blue #0B6FB6. Sizes follow the standard: labels
+   14px/600, buttons 14px with 8px 16px padding, tabs 15px, hints 13px #555,
+   pills 13px/500 radius 8, tables 14px. Font Arial.
+   ========================================================================= */
 :root {
-  --hw-navy: #0B347A;
-  --hw-blue: #0B6FB6;
-  --hw-blue-dark: #095A94;
-  --hw-ground: #F4F5F7;
-  --hw-line: #E2E5EA;
-  --hw-ink: #111827;
-  --hw-muted: #4B5563;
-  --hw-warn-bg: #FEF3C7;
-  --hw-warn-ink: #92400E;
-  --hw-bad: #B91C1C;
-  --hw-good: #166534;
+  --hw-navy: #0B347A; --hw-blue: #0B6FB6; --hw-blue-soft: #E7F0F9; --hw-ink: #222;
+  --hw-sub: #555; --hw-line: #DDD; --hw-bg: #F4F6F9;
+  --hw-ok: #1E7A46; --hw-ok-bg: #E6F5EC; --hw-warn: #8A5A00; --hw-warn-bg: #FFF4DC;
+  --hw-bad: #B42318; --hw-bad-bg: #FDECEA;
 }
-body, #knack-body { background: var(--hw-ground); color: var(--hw-ink); }
-#knack-dist_1, .kn-content { font-family: Inter, system-ui, -apple-system, "Segoe UI", sans-serif; }
-a { color: var(--hw-blue); }
-a:hover { color: var(--hw-blue-dark); }
 
-/* ---- HW-BRAND-02: header & menu ---- */
-.knHeader, #kn-app-header { background: var(--hw-navy) !important; }
-.knHeader .kn-navigation-bar a, #kn-app-header a { color: #E1E9F5 !important; }
-/* v1.1: header title white on navy */
-.knHeader h1, .knHeader h2, .knHeader .kn-title, .knHeader [class*="title"],
-#kn-app-header h1, #kn-app-header .kn-title, #kn-app-header [class*="title"] { color: #FFFFFF !important; }
-.knHeader .kn-navigation-bar .is-active a,
-.knHeader .kn-navigation-bar a:hover { background: var(--hw-blue) !important; color: #fff !important; border-radius: 6px; }
+/* ============================================================================
+   HW CSS 1 — v2.0: shell. Knack chrome hidden; Knack views on our scenes
+   hidden (they only feed the JS); navy sidebar with logo.
+   ========================================================================= */
+body.hw-on { background: var(--hw-bg); font-family: Arial, Helvetica, sans-serif; color: var(--hw-ink); }
+body.hw-on .knHeader, body.hw-on .kn-info-bar, body.hw-on .kn-crumbtrail, body.hw-on .kn-title, body.hw-on .kn-scene-title { display: none !important; }
+#kn-scene_1 > .kn-view, #kn-scene_1 .view-group,
+#kn-scene_4 > .kn-view, #kn-scene_4 .view-group,
+#kn-scene_5 > .kn-view, #kn-scene_5 .view-group { display: none !important; }
+body.hw-on #knack-body, body.hw-on .kn-content { margin-left: 230px; padding: 0; max-width: none; }
+body.hw-on .kn-scene { padding: 24px 32px 48px; max-width: 1320px; }
 
-/* ---- HW-BRAND-03: page titles & views ---- */
-.kn-scene h1, .kn-title { color: var(--hw-ink); font-weight: 700; }
-.kn-view { background: #fff; border: 1px solid var(--hw-line); border-radius: 10px; padding: 16px 18px; margin-bottom: 18px; }
-.kn-view .view-header h2 { font-size: 16px; font-weight: 600; color: var(--hw-ink); }
-
-/* ---- HW-BRAND-04: buttons ---- */
-.kn-button.is-primary, .kn-submit button, .kn-button:not(.is-secondary) {
-  background: var(--hw-blue) !important; border-color: var(--hw-blue) !important;
-  color: #fff !important; border-radius: 6px; font-weight: 600; min-height: 40px;
-}
-.kn-button.is-primary:hover, .kn-submit button:hover { background: var(--hw-blue-dark) !important; }
-
-/* ---- HW-BRAND-05: tables ---- */
-.kn-table table { border-collapse: separate; border-spacing: 0; border: 1px solid var(--hw-line); border-radius: 8px; overflow: hidden; }
-.kn-table thead th { background: #F8F9FB !important; color: var(--hw-muted); font-size: 12px; text-transform: uppercase; letter-spacing: .04em; font-weight: 600; }
-.kn-table td { border-color: var(--hw-line) !important; vertical-align: top; }
-.kn-table tr.kn-table-group td { background: #E8F1FA !important; color: var(--hw-navy); font-weight: 700; }
-.kn-table tr.kn-table-totals td { background: #F8F9FB; font-weight: 700; }
-
-/* ---- HW-BRAND-06: status colours ----
-   Done with Knack column Display Rules (no CSS needed):
-   Not Priced = red #B91C1C, Partly Priced = amber #92400E,
-   Priced = green #166534, Excluded = grey #6B7280 */
-
-/* ---- HW-BRAND-07: detail (totals) panels ---- */
-.kn-details .kn-detail-label { color: var(--hw-muted); font-size: 13px; }
-.kn-details .kn-detail-body { font-weight: 600; }
-
-/* ---- HW-BRAND-08: mock-up panels (injected by knack.js HW-JS-04..06) | v1.0 ---- */
-.hw-panel { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; margin: 0 0 18px; }
-.hw-card { background: #fff; border: 1px solid var(--hw-line); border-radius: 10px; padding: 16px 18px; font-size: 14px; }
-.hw-card h2 { margin: 0 0 10px; font-size: 15px; font-weight: 700; color: var(--hw-ink); }
-.hw-row { display: flex; justify-content: space-between; padding: 5px 0; border-bottom: 1px solid #F1F3F6; }
-.hw-row.hw-total { border-bottom: none; padding-top: 10px; font-size: 17px; color: var(--hw-navy); }
-.hw-checks { background: #FFFBEB; border-color: #FCD34D; }
-.hw-checks h2 { color: var(--hw-warn-ink); }
-.hw-check { padding: 6px 0; line-height: 1.45; color: #374151; }
-.hw-check strong { color: var(--hw-ink); }
-#view_6 tr.hw-group td { background: #E8F1FA !important; color: var(--hw-navy); font-weight: 700; font-size: 13px; text-transform: uppercase; letter-spacing: .03em; }
-#view_6 tr.hw-subtotal td { background: #F8F9FB; font-weight: 700; text-align: right; }
-#view_6 tr.hw-subtotal td:first-child { color: var(--hw-muted); font-weight: 600; }
-#view_6 tr.hw-row-warn td { color: var(--hw-warn-ink); }
-.hw-chip { display: inline-block; font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 4px; }
-.hw-chip-prov { color: #6D28D9; background: #EDE9FE; }
-.hw-chip-none { color: #92400E; background: #FEF3C7; }
-.hw-status { font-weight: 700; }
-.hw-status.hw-ok { color: var(--hw-good); }
-.hw-status.hw-part { color: var(--hw-warn-ink); }
-.hw-status.hw-bad { color: var(--hw-bad); }
-.hw-status.hw-muted { color: #6B7280; }
-#view_6 tr.hw-grand td { background: var(--hw-navy) !important; color: #fff; font-weight: 700; text-align: right; font-size: 15px; }
-
-/* ---- HW-BRAND-09: mock-up layout - sidebar, job header, tabs, panes, quote | v1.0 ---- */
-body.hw-has-side .knHeader, body.hw-has-side #kn-app-header, body.hw-has-side .kn-info-bar, body.hw-has-side .kn-crumbtrail { display: none !important; }
-body.hw-has-side #knack-dist_1, body.hw-has-side .kn-content { margin-left: 240px; }
-body.hw-has-side .kn-scene { max-width: 1280px; margin: 0 auto; padding: 28px 32px !important; }
-#hw-side { position: fixed; top: 0; left: 0; bottom: 0; width: 240px; background: var(--hw-navy); padding: 24px 16px; box-sizing: border-box; display: flex; flex-direction: column; gap: 6px; z-index: 50; font-family: Inter, system-ui, sans-serif; }
-#hw-side .hw-brand { padding-bottom: 20px; display: flex; flex-direction: column; gap: 8px; }
+#hw-side { position: fixed; top: 0; left: 0; bottom: 0; width: 230px; background: var(--hw-navy); z-index: 50;
+  display: flex; flex-direction: column; padding: 0 0 16px; font-family: Arial, Helvetica, sans-serif; }
+#hw-side .hw-brand { padding: 18px 18px 16px; border-bottom: 1px solid rgba(255,255,255,.14); margin-bottom: 10px; }
 #hw-side .hw-logo { background: #fff; border-radius: 8px; padding: 10px; text-align: center; }
-#hw-side .hw-logo img { height: 64px; width: auto; }
-#hw-side .hw-sub { color: #C7D7EE; font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; padding: 0 4px; }
-#hw-side a { color: #E1E9F5; text-decoration: none; padding: 10px 12px; border-radius: 6px; font-size: 14px; }
-#hw-side a:hover { background: rgba(255,255,255,.08); }
-#hw-side a.is-active { background: var(--hw-blue); color: #fff; font-weight: 600; }
+#hw-side .hw-logo img { max-width: 100%; height: auto; display: block; margin: 0 auto; }
+#hw-side .hw-sub { color: #fff; opacity: .75; font-size: 13px; margin-top: 10px; letter-spacing: .04em; text-transform: uppercase; }
+#hw-side a { display: block; color: #fff; text-decoration: none; font-size: 15px; padding: 11px 22px; border-left: 4px solid transparent; opacity: .85; }
+#hw-side a:hover { opacity: 1; background: rgba(255,255,255,.07); }
+#hw-side a.is-active { opacity: 1; font-weight: 600; background: rgba(255,255,255,.12); border-left-color: #fff; }
+#hw-side a.hw-soon { opacity: .45; cursor: default; }
+#hw-pgver { position: fixed; top: 6px; right: 14px; font-size: 11px; line-height: 1; color: #a5a7b6; pointer-events: none; z-index: 60; }
+#hw-bar { position: fixed; left: 50%; top: 14px; transform: translateX(-50%); background: var(--hw-bad); color: #fff;
+  padding: 10px 18px; border-radius: 8px; font-size: 14px; z-index: 9999; display: none; }
 
-#hw-job .hw-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 12px; margin-bottom: 18px; }
-#hw-job .hw-crumb { font-size: 13px; color: #6B7280; }
-#hw-job .hw-crumb a { color: #6B7280; }
-#hw-job h1 { margin: 4px 0 0; font-size: 28px; font-weight: 700; color: var(--hw-ink); }
-#hw-job .hw-subline { font-size: 14px; color: var(--hw-muted); margin-top: 6px; }
-#hw-job .hw-head-right { display: flex; gap: 8px; align-items: center; }
-.hw-pill { background: var(--hw-warn-bg); color: var(--hw-warn-ink); font-size: 13px; font-weight: 600; padding: 6px 10px; border-radius: 999px; }
-.hw-btn { background: var(--hw-blue); color: #fff; border: none; font: 600 14px Inter, sans-serif; padding: 0 16px; min-height: 44px; border-radius: 6px; cursor: pointer; }
-.hw-btn:hover { background: var(--hw-blue-dark); }
-#hw-job .hw-tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--hw-line); margin-bottom: 20px; }
-#hw-job .hw-tabs button { background: none; border: none; border-bottom: 2px solid transparent; padding: 10px 14px; font: 14px Inter, sans-serif; color: var(--hw-muted); cursor: pointer; }
-#hw-job .hw-tabs button[aria-selected="true"] { color: var(--hw-blue); border-bottom-color: var(--hw-blue); font-weight: 600; }
-#hw-job .hw-two { display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 20px; align-items: start; }
-#hw-job .hw-est { display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: 20px; align-items: start; }
-#hw-job .hw-col .kn-view { margin-bottom: 20px; }
-#hw-job .hw-rail { display: flex; flex-direction: column; gap: 14px; position: sticky; top: 16px; }
-.hw-costbox .hw-big { font-size: 24px; font-weight: 700; color: var(--hw-ink); margin-top: 2px; }
-.hw-muted-sm { font-size: 12px; color: #6B7280; }
-.hw-secs { padding: 8px !important; display: flex; flex-direction: column; }
-.hw-sec { display: flex; justify-content: space-between; padding: 7px 8px; border-radius: 6px; font-size: 13px; color: var(--hw-ink); text-decoration: none; }
-.hw-sec:hover { background: #E8F1FA; color: var(--hw-navy); }
-.hw-sec.hw-zero { color: #B45309; }
-.hw-count { font-size: 13px; font-weight: 600; color: #B45309; margin-left: 8px; }
+/* ============================================================================
+   HW CSS 2 — v2.0: page header, tabs, cards, buttons, pills
+   ========================================================================= */
+#hw-mount { font-family: Arial, Helvetica, sans-serif; font-size: 14px; }
+#hw-mount h1 { font-size: 24px; font-weight: 600; color: var(--hw-navy); margin: 4px 0 4px; }
+#hw-mount h2 { font-size: 16px; font-weight: 600; color: var(--hw-navy); margin: 0 0 12px; }
+#hw-mount a { color: var(--hw-blue); }
+.hw-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; margin-bottom: 18px; }
+.hw-head-r { display: flex; align-items: center; gap: 12px; }
+.hw-crumb { font-size: 13px; color: var(--hw-sub); }
+.hw-crumb a { text-decoration: none; }
+.hw-subline { font-size: 14px; color: var(--hw-sub); }
+.hw-lbl-sm { font-size: 13px; color: var(--hw-sub); }
+.hw-hint, .hw-note { font-size: 13px; color: var(--hw-sub); margin: 0 0 10px; }
+.hw-note { margin: 4px 0 0; }
+.hw-big { font-size: 22px; font-weight: 700; color: var(--hw-navy); }
+.hw-costhead { text-align: right; }
 
-#hw-job .hw-quote-wrap { display: grid; grid-template-columns: 260px minmax(0, 720px); gap: 24px; align-items: start; }
-.hw-doc { background: #fff; box-shadow: 0 1px 3px rgba(15,23,42,.12); padding: 48px 52px; display: flex; flex-direction: column; gap: 24px; font-size: 14px; }
-.hw-doc-head { display: flex; justify-content: space-between; gap: 16px; align-items: flex-start; }
-.hw-doc-head img { height: 96px; width: auto; }
-.hw-doc-co { font-size: 12px; color: var(--hw-muted); line-height: 1.5; text-align: right; }
-.hw-doc-meta { border-top: 3px solid var(--hw-navy); padding-top: 18px; display: flex; justify-content: space-between; gap: 16px; line-height: 1.6; }
-.hw-doc-h { font-size: 22px; font-weight: 700; }
-.hw-doc-table { width: 100%; border-collapse: collapse; }
-.hw-doc-table th { font-size: 11px; text-transform: uppercase; letter-spacing: .05em; color: #6B7280; text-align: left; border-bottom: 2px solid var(--hw-navy); padding: 8px 4px; }
-.hw-doc-table td { border-bottom: 1px solid #E5E7EB; padding: 9px 4px; }
-.hw-doc-table tfoot td { border-bottom: none; }
-.hw-doc-total td { font-weight: 700; font-size: 16px; }
-.hw-r { text-align: right !important; }
-.hw-doc-notes { font-size: 12px; color: var(--hw-muted); line-height: 1.55; border-top: 1px solid #E5E7EB; padding-top: 14px; }
-@media (max-width: 900px) {
-  body.hw-has-side #knack-dist_1, body.hw-has-side .kn-content { margin-left: 0; }
-  #hw-side { position: static; width: auto; flex-direction: row; flex-wrap: wrap; }
-  #hw-job .hw-est, #hw-job .hw-quote-wrap { grid-template-columns: minmax(0, 1fr); }
-}
+.hw-go { display: inline-block; background: var(--hw-blue); color: #fff !important; border: 0; border-radius: 8px;
+  padding: 8px 16px; font-size: 14px; font-weight: 600; cursor: pointer; text-decoration: none !important; font-family: inherit; }
+.hw-go:hover { background: var(--hw-navy); }
+.hw-go.sm { padding: 6px 12px; font-size: 13px; }
+.hw-ghost { display: block; width: 100%; margin-top: 8px; background: #fff; color: var(--hw-navy); border: 1px solid #ccc;
+  border-radius: 8px; padding: 8px 16px; font-size: 14px; font-weight: 600; font-family: inherit; }
+.hw-ghost[disabled] { opacity: .55; cursor: not-allowed; }
+.hw-qside .hw-go { display: block; width: 100%; margin-top: 14px; text-align: center; }
+
+.hw-pill { display: inline-block; padding: 6px 12px; border-radius: 8px; font-size: 13px; font-weight: 500;
+  background: var(--hw-blue-soft); color: var(--hw-navy); border: 1px solid #C9DBEE; }
+
+.hw-tabs { display: flex; gap: 2px; background: var(--hw-navy); border-radius: 8px 8px 0 0; }
+.hw-tabs button { background: transparent; border: 0; color: #fff; font-size: 15px; padding: 10px 24px; cursor: pointer;
+  border-radius: 8px 8px 0 0; font-family: inherit; opacity: .85; }
+.hw-tabs button[aria-selected="true"] { background: var(--hw-blue); font-weight: 600; opacity: 1; }
+.hw-pane { background: #fff; border: 1px solid var(--hw-line); border-top: 0; border-radius: 0 0 8px 8px; padding: 20px; }
+
+.hw-card { background: #fff; border: 1px solid var(--hw-line); border-radius: 8px; padding: 18px; }
+.hw-pane .hw-card { box-shadow: none; }
+.hw-cardhead { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.hw-warncount { font-size: 13px; font-weight: 600; color: var(--hw-bad); background: var(--hw-bad-bg); padding: 4px 10px; border-radius: 8px; }
+.hw-two { display: grid; grid-template-columns: 1fr 1.25fr; gap: 20px; align-items: start; }
+.hw-grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 20px; font-size: 14px; }
+.hw-grid2 > div { line-height: 1.45; }
+.hw-banner { background: var(--hw-blue-soft); border: 1px solid #C9DBEE; border-radius: 8px; padding: 14px 18px; margin-bottom: 18px; font-size: 14px; }
+
+/* ============================================================================
+   HW CSS 3 — v2.0: tables, inputs, status selects, chips
+   ========================================================================= */
+.hw-table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 14px; margin-bottom: 6px; }
+.hw-table th { background: var(--hw-navy); color: #fff; font-weight: 600; padding: 8px 10px; text-align: left; }
+.hw-table th:first-child { border-radius: 6px 0 0 0; }
+.hw-table th:last-child { border-radius: 0 6px 0 0; }
+.hw-table td { padding: 7px 10px; border-bottom: 1px solid var(--hw-line); vertical-align: top; }
+.hw-table tr:nth-child(even) td { background: #F7F8FA; }
+.hw-table tr:hover td { background: #EEF3FB; }
+.hw-table .r { text-align: right; }
+.hw-table tr.warn td { background: var(--hw-warn-bg) !important; }
+.hw-in, .hw-rin { width: 76px; text-align: right; border: 1px solid #ccc; border-radius: 4px; padding: 5px 8px; font-size: 14px; font-family: inherit; }
+.hw-in.w, .hw-rin.w { width: 96px; }
+.hw-in:focus, .hw-rin:focus { outline: 2px solid var(--hw-blue); border-color: var(--hw-blue); }
+.hw-in.saving { background: var(--hw-blue-soft); }
+.hw-in.err, .hw-rin.err, .hw-st.err { border-color: var(--hw-bad); background: var(--hw-bad-bg); }
+.hw-st { font-size: 13px; font-weight: 500; border-radius: 8px; padding: 5px 8px; border: 1px solid; font-family: inherit; }
+.hw-st.ok { color: var(--hw-ok); background: var(--hw-ok-bg); border-color: #A8D8BC; }
+.hw-st.part { color: var(--hw-warn); background: var(--hw-warn-bg); border-color: #F0D28A; }
+.hw-st.bad { color: var(--hw-bad); background: var(--hw-bad-bg); border-color: #F3B4AE; }
+.hw-st.muted { color: #666; background: #F2F2F2; border-color: #ccc; }
+.hw-chip { display: inline-block; font-size: 11px; font-weight: 700; padding: 2px 6px; border-radius: 4px; margin-left: 6px; vertical-align: 1px; }
+.hw-chip.prov { background: var(--hw-blue-soft); color: var(--hw-navy); }
+.hw-chip.none { background: var(--hw-warn-bg); color: var(--hw-warn); }
+
+/* ============================================================================
+   HW CSS 4 — v2.0: Estimate tab (section rail, checks, grouped lines)
+   ========================================================================= */
+.hw-est { display: grid; grid-template-columns: 270px 1fr; gap: 20px; align-items: start; }
+.hw-rail { position: sticky; top: 16px; display: flex; flex-direction: column; gap: 14px; }
+.hw-secs { padding: 6px 0; }
+.hw-sec { display: flex; justify-content: space-between; gap: 8px; padding: 7px 14px; font-size: 13px; color: var(--hw-ink) !important; text-decoration: none; }
+.hw-sec:hover { background: var(--hw-blue-soft); }
+.hw-sec span:last-child { font-weight: 600; color: var(--hw-navy); }
+.hw-sec.zero span:last-child { color: var(--hw-warn); }
+.hw-checks { background: var(--hw-warn-bg); border-color: #F0D28A; font-size: 13px; }
+.hw-checks h2 { color: var(--hw-warn) !important; font-size: 14px !important; }
+.hw-checks > div { padding: 8px 0; border-top: 1px solid #F0D28A; line-height: 1.45; }
+.hw-sechead { font-size: 15px; font-weight: 600; color: var(--hw-navy); margin: 18px 0 8px; scroll-margin-top: 16px; }
+.hw-estmain .hw-sechead:first-child { margin-top: 0; }
+.hw-grand { display: flex; justify-content: space-between; align-items: center; margin-top: 16px; padding: 12px 16px;
+  background: var(--hw-navy); color: #fff; border-radius: 8px; font-size: 15px; }
+.hw-grand strong { font-size: 18px; }
+
+/* ============================================================================
+   HW CSS 5 — v2.0: Quote tab (pricing card + branded document)
+   ========================================================================= */
+.hw-quote { display: grid; grid-template-columns: 260px 1fr; gap: 20px; align-items: start; }
+.hw-kv { display: flex; justify-content: space-between; padding: 7px 0; border-bottom: 1px solid #eee; font-size: 14px; }
+.hw-doc { background: #fff; border: 1px solid var(--hw-line); border-radius: 4px; padding: 36px 44px; box-shadow: 0 2px 10px rgba(0,0,0,.06); font-size: 14px; }
+.hw-doc-head { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 3px solid var(--hw-navy); padding-bottom: 16px; }
+.hw-doc-head img { width: 190px; height: auto; }
+.hw-doc-co { text-align: right; font-size: 13px; color: var(--hw-sub); line-height: 1.5; }
+.hw-doc-meta { display: flex; justify-content: space-between; gap: 20px; margin: 20px 0; line-height: 1.55; }
+.hw-doc-h { font-size: 22px; font-weight: 700; color: var(--hw-navy); }
+.hw-doc-t { width: 100%; border-collapse: collapse; font-size: 14px; }
+.hw-doc-t th { text-align: left; border-bottom: 2px solid var(--hw-navy); padding: 8px 6px; color: var(--hw-navy); }
+.hw-doc-t td { padding: 7px 6px; border-bottom: 1px solid #eee; }
+.hw-doc-t .r { text-align: right; }
+.hw-doc-t tfoot td { border-bottom: 0; font-weight: 600; }
+.hw-doc-t tr.tot td { font-size: 17px; color: var(--hw-navy); border-top: 2px solid var(--hw-navy); }
+.hw-doc-notes { margin-top: 20px; font-size: 13px; color: var(--hw-sub); line-height: 1.55; }
+
 @media print {
-  #hw-side, #hw-job .hw-head, #hw-job .hw-tabs, .hw-quote-side { display: none !important; }
-  body.hw-has-side #knack-dist_1, body.hw-has-side .kn-content { margin-left: 0; }
+  #hw-side, #hw-pgver, .hw-head, .hw-tabs, .hw-qside { display: none !important; }
+  body.hw-on #knack-body, body.hw-on .kn-content { margin-left: 0 !important; }
+  .hw-pane { border: 0; padding: 0; }
+  .hw-quote { display: block; }
+  .hw-doc { border: 0; box-shadow: none; padding: 0; }
 }
-/* v1.4 tidy: hide columns the layout already shows; plain rail links */
-#view_6 th.field_121, #view_6 td.field_121, #view_6 th.field_99, #view_6 td.field_99 { display: none; }
-#view_7 th.field_124, #view_7 td.field_124 { display: none; }
-.hw-sec, .hw-sec:hover { text-decoration: none !important; }
-#hw-job .kn-back-link, #hw-job-left .kn-view:has(a[href="#home"]):not(#view_5) { display: none; }

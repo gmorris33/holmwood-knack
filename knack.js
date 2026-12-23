@@ -1,280 +1,301 @@
-/* =========================================================
-   HOLMWOOD ESTIMATING - Knack custom JavaScript
-   Loaded from GitHub (gmorris33/holmwood-knack) by the loader
-   in the Knack JavaScript box. Edit here, not in Knack.
-   ========================================================= */
+// =============================================================================
+// HOLMWOOD ESTIMATING - knack.js (loaded from GitHub gmorris33/holmwood-knack)
+// Edit here, never in Knack. Knack's own views are data sources only and are
+// hidden; every screen is drawn by an HW BLOCK below (Safehouse block format).
+// =============================================================================
 
-/* ---- HW-JS-01: version check | v1.3 | 2026-12-23 ---- */
-var HW_VERSION = 'v1.3 (2026-12-23)';
-console.log('[HW] knack.js loaded', HW_VERSION);
+// === START HW BLOCK 0 — Config, helpers, page version (every page) ==========
+// HW BLOCK 0 — v2.0 (2026-12-23): first block-format version (Glen: "everything
+//   needs to be JavaScript", follow the Safehouse blocks + SH_DESIGN_STANDARD).
+//   Holds the scene/view/field keys, money + escape helpers, the view-based
+//   write call, and the page version top right ('Estimating v2.0').
+var HW_VERSION = 'v2.0';
 var HW_BASE = (document.currentScript && document.currentScript.src) ? document.currentScript.src.replace(/knack\.js.*$/, '') : '';
-
-/* ---- HW-JS-02: config (view and field keys) | v1.1 ---- */
 var HW = {
-  jobsScene: 'scene_1',
-  jobScene: 'scene_4',
-  rateScene: 'scene_5',
-  jobView: 'view_5',      // Job details
-  estView: 'view_6',      // Estimate Lines grid
-  reqView: 'view_7',      // Client Requirements grid
+  scenes: { jobs: 'scene_1', job: 'scene_4', rates: 'scene_5' },
+  views: { jobs: 'view_3', job: 'view_5', est: 'view_6', req: 'view_7', rates: 'view_8' },
   f: {
-    jobRef: 'field_57', jobTitle: 'field_58', jobType: 'field_60', status: 'field_61',
-    margin: 'field_64', vat: 'field_65', client: 'field_117',
-    lineDesc: 'field_93', qty: 'field_96', rate: 'field_97', lineType: 'field_98', sort: 'field_99',
-    section: 'field_121', amount: 'field_125',
-    req: 'field_106', reqStatus: 'field_108'
+    jobRef: 'field_57', jobTitle: 'field_58', addr: 'field_59', jobType: 'field_60', status: 'field_61',
+    enquiry: 'field_62', visit: 'field_63', margin: 'field_64', vat: 'field_65', client: 'field_117',
+    lineDesc: 'field_93', subHead: 'field_94', unit: 'field_95', qty: 'field_96', rate: 'field_97',
+    lineType: 'field_98', sort: 'field_99', section: 'field_121', amount: 'field_125',
+    req: 'field_106', area: 'field_107', reqStatus: 'field_108', reqNote: 'field_109',
+    itemCode: 'field_43', itemDesc: 'field_44', itemUnit: 'field_45', itemRate: 'field_46',
+    itemType: 'field_47', itemLabour: 'field_48', itemSource: 'field_49', itemSection: 'field_116'
   },
-  company: {
-    name: 'Holmwood Construction Ltd',
-    address: '49 Kingsbury Gardens, Dunstable LU5 4PX',
-    contact: '01727 227535 · hertfordshirebuilder.com'
-  }
+  company: { name: 'Holmwood Construction Ltd', address: '49 Kingsbury Gardens, Dunstable LU5 4PX', contact: '01727 227535 · hertfordshirebuilder.com' }
 };
-
-/* ---- HW-JS-03: helpers | v1.1 ---- */
-function hwMoney(n) {
-  return '£' + (Math.round(n * 100) / 100).toLocaleString('en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-}
+function hwMoney(n) { return '£' + (Math.round(n * 100) / 100).toLocaleString('en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
 function hwNum(v) { var n = parseFloat(v); return isNaN(n) ? 0 : n; }
 function hwRaw(rec, key) { return rec[key + '_raw'] !== undefined ? rec[key + '_raw'] : rec[key]; }
-function hwRecords(viewKey) {
+function hwConn(rec, key) { var r = rec[key + '_raw']; return (r && r[0] && r[0].identifier) ? r[0].identifier : ''; }
+function hwEsc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+function hwAddr(rec) {
+  var a = rec[HW.f.addr + '_raw'];
+  if (a && typeof a === 'object') { return [a.street, a.street2, a.city, a.state, a.zip].filter(Boolean).join(', '); }
+  return String(rec[HW.f.addr] || '').replace(/<[^>]+>/g, ', ').replace(/(,\s*)+/g, ', ').replace(/^, |, $/g, '');
+}
+function hwScene() { return (Knack.router && Knack.router.current_scene_key) || ''; }
+function hwRows(viewKey) {
   var v = Knack.views[viewKey];
   if (!v || !v.model || !v.model.data) { return []; }
   return v.model.data.toJSON ? v.model.data.toJSON() : v.model.data;
 }
-function hwJob() {
-  var v = Knack.views[HW.jobView];
-  return (v && v.model && v.model.toJSON) ? v.model.toJSON() : {};
-}
-function hwSectionName(rec) {
-  var raw = rec[HW.f.section + '_raw'];
-  return (raw && raw[0] && raw[0].identifier) ? raw[0].identifier : 'Unassigned';
-}
-function hwEsc(s) {
-  return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
-    return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+function hwRecord(viewKey) { var v = Knack.views[viewKey]; return (v && v.model && v.model.toJSON) ? v.model.toJSON() : {}; }
+function hwSave(scene, view, id, data) {
+  return $.ajax({
+    url: 'https://api.knack.com/v1/pages/' + scene + '/views/' + view + '/records/' + id,
+    type: 'PUT',
+    contentType: 'application/json',
+    data: JSON.stringify(data),
+    headers: { 'X-Knack-Application-Id': Knack.application_id, 'X-Knack-REST-API-Key': 'knack', 'Authorization': Knack.getUserToken ? (Knack.getUserToken() || '') : '' }
   });
 }
-function hwScene() { return (Knack.router && Knack.router.current_scene_key) || ''; }
-
-/* ---- HW-JS-04: estimate grid - section groups + subtotals + chips | v1.2 ---- */
-function hwSectionTotals(recs) {
-  var totals = {};
-  recs.forEach(function (r) { var s = hwSectionName(r); totals[s] = (totals[s] || 0) + hwNum(hwRaw(r, HW.f.amount)); });
-  return totals;
+function hwRefetch(viewKey) {
+  var v = Knack.views[viewKey];
+  return (v && v.model && v.model.data && v.model.data.fetch) ? v.model.data.fetch() : $.Deferred().resolve().promise();
 }
-function hwDecorateEstimate() {
-  var recs = hwRecords(HW.estView);
-  var $tbody = $('#' + HW.estView + ' table.kn-table-table tbody');
-  if (!$tbody.length || !recs.length) { return; }
-  $tbody.find('tr.hw-group, tr.hw-subtotal, tr.hw-grand').remove();
-
-  var byId = {};
-  recs.forEach(function (r) { byId[r.id] = r; });
-  var totals = hwSectionTotals(recs);
-  var cols = $tbody.find('tr[id]:first td').length || 9;
-
-  var rows = $tbody.find('tr[id]').get().filter(function (tr) { return byId[tr.id]; });
-  rows.sort(function (a, b) {
-    var ra = byId[a.id], rb = byId[b.id], sa = hwSectionName(ra), sb = hwSectionName(rb);
-    if (sa !== sb) { return sa < sb ? -1 : 1; }
-    return hwNum(hwRaw(ra, HW.f.sort)) - hwNum(hwRaw(rb, HW.f.sort));
-  });
-  rows.forEach(function (tr) { $tbody.append(tr); });
-
-  var current = null, $lastRow = null;
-  rows.forEach(function (tr) {
-    var r = byId[tr.id], s = hwSectionName(r), $tr = $(tr);
-    if (s !== current) {
-      if ($lastRow) { $lastRow.after(hwSubtotalRow(current, totals[current], cols)); }
-      $tr.before('<tr class="hw-group" id="hw-sec-' + hwEsc(s.charAt(0)) + '"><td colspan="' + cols + '">' + hwEsc(s) + '</td></tr>');
-      current = s;
-    }
-    var t = r[HW.f.lineType], $cell = $tr.find('td.' + HW.f.lineType);
-    if (t === 'Prov Sum') { $cell.html('<span class="hw-chip hw-chip-prov">PROV SUM</span>'); }
-    if (t === 'No Allowance') { $cell.html('<span class="hw-chip hw-chip-none">NO ALLOWANCE</span>'); $tr.addClass('hw-row-warn'); }
-    $lastRow = $tr;
-  });
-  if ($lastRow) { $lastRow.after(hwSubtotalRow(current, totals[current], cols)); }
-
-  $tbody.find('tr.kn-table-totals').hide();
-  var grand = 0; Object.keys(totals).forEach(function (k) { grand += totals[k]; });
-  $tbody.append('<tr class="hw-grand"><td colspan="' + (cols - 1) + '">Estimate cost total (ex VAT, before margin)</td><td>' + hwMoney(grand) + '</td></tr>');
+function hwPageVersion() {
+  var el = document.getElementById('hw-pgver');
+  if (!el) { el = document.createElement('span'); el.id = 'hw-pgver'; document.body.appendChild(el); }
+  el.textContent = 'Estimating ' + HW_VERSION;
 }
-function hwSubtotalRow(section, total, cols) {
-  return '<tr class="hw-subtotal"><td colspan="' + (cols - 1) + '">' + hwEsc(section) + ' subtotal</td><td>' + hwMoney(total) + '</td></tr>';
-}
+// === END HW BLOCK 0 ==========================================================
 
-/* ---- HW-JS-05: requirements grid - status colours | v1.0 ---- */
-function hwDecorateRequirements() {
-  $('#' + HW.reqView + ' td.' + HW.f.reqStatus).each(function () {
-    var t = $.trim($(this).text());
-    var cls = { 'Priced': 'hw-ok', 'Partly Priced': 'hw-part', 'Not Priced': 'hw-bad', 'Excluded': 'hw-muted' }[t];
-    if (cls) { $(this).find('span').first().addClass('hw-status ' + cls); }
-  });
+// === START HW BLOCK 1 — Shell: sidebar, hide Knack chrome + views (every page)
+// HW BLOCK 1 — v1.0 (2026-12-23): navy sidebar with Roy's logo (Jobs, Rate
+//   library), Knack header/crumbs hidden, every Knack view on our scenes hidden
+//   (they only feed the blocks), one mount div per scene (#hw-mount).
+function hwShell() {
+  if (!$('#hw-side').length) {
+    $('body').addClass('hw-on').append(
+      '<aside id="hw-side" aria-label="Main">' +
+        '<div class="hw-brand"><div class="hw-logo"><img src="' + HW_BASE + 'logo.png" alt="Holmwood Construction"></div><div class="hw-sub">Estimating</div></div>' +
+        '<a href="#home" data-scenes="scene_1,scene_4,scene_3">Jobs</a>' +
+        '<a href="#rate-library" data-scenes="scene_5">Rate library</a>' +
+        '<a href="#" class="hw-soon" data-scenes="">Clients</a>' +
+        '<a href="#" class="hw-soon" data-scenes="">Settings &amp; branding</a>' +
+      '</aside>');
+    $('#hw-side').on('click', '.hw-soon', function (e) { e.preventDefault(); });
+  }
+  var sc = hwScene();
+  $('#hw-side a').each(function () { $(this).toggleClass('is-active', String($(this).data('scenes') || '').split(',').indexOf(sc) > -1); });
+  hwPageVersion();
 }
+function hwMount(sceneKey) {
+  var $scene = $('#kn-' + sceneKey);
+  if (!$scene.length) { $scene = $('.kn-scene').first(); }
+  var $m = $scene.find('#hw-mount');
+  if (!$m.length) { $m = $('<div id="hw-mount"></div>'); $scene.prepend($m); }
+  return $m;
+}
+// === END HW BLOCK 1 ==========================================================
 
-/* ---- HW-JS-06: numbers used by the panels | v1.1 ---- */
-function hwNumbers() {
-  var lines = hwRecords(HW.estView), reqs = hwRecords(HW.reqView), job = hwJob();
-  var cost = 0, prov = 0, provN = 0, none = [];
+// === START HW BLOCK 2 — Job page (scene_4): Job & site / Estimate / Quote ====
+// HW BLOCK 2 — v1.0 (2026-12-23): the approved mock-up, drawn in JS from the
+//   hidden grids (view_5 job, view_6 estimate lines, view_7 requirements).
+//   Qty and Rate are inputs; a change saves through the view-based API
+//   (PUT pages/scene_4/views/view_6) and the totals redraw. Status on a
+//   requirement is a select saved the same way (view_7).
+var HW2 = { tab: 'job' };
+function hw2Numbers() {
+  var lines = hwRows(HW.views.est), reqs = hwRows(HW.views.req), job = hwRecord(HW.views.job);
+  var totals = {}, cost = 0, prov = 0, none = [];
   lines.forEach(function (r) {
-    var amt = hwNum(hwRaw(r, HW.f.amount));
-    cost += amt;
-    if (r[HW.f.lineType] === 'Prov Sum') { prov += amt; provN++; }
+    var s = hwConn(r, HW.f.section) || 'Unassigned', amt = hwNum(hwRaw(r, HW.f.amount));
+    totals[s] = (totals[s] || 0) + amt; cost += amt;
+    if (r[HW.f.lineType] === 'Prov Sum') { prov += amt; }
     if (r[HW.f.lineType] === 'No Allowance') { none.push(r[HW.f.lineDesc]); }
   });
   var margin = hwNum(hwRaw(job, HW.f.margin)), vat = hwNum(hwRaw(job, HW.f.vat));
-  var mAmt = Math.round(cost * margin) / 100, exVat = cost + mAmt, vAmt = Math.round(exVat * vat) / 100;
   return {
-    lines: lines, reqs: reqs, job: job, totals: hwSectionTotals(lines),
-    cost: cost, prov: prov, provN: provN, none: none,
-    margin: margin, vat: vat, mAmt: mAmt, exVat: exVat, vAmt: vAmt, total: exVat + vAmt,
+    lines: lines, reqs: reqs, job: job, totals: totals, cost: cost, prov: prov, none: none, margin: margin, vat: vat,
     notPriced: reqs.filter(function (r) { return r[HW.f.reqStatus] === 'Not Priced'; }),
     partly: reqs.filter(function (r) { return r[HW.f.reqStatus] === 'Partly Priced'; }),
     excluded: reqs.filter(function (r) { return r[HW.f.reqStatus] === 'Excluded'; })
   };
 }
-
-/* ---- HW-JS-08: sidebar (all pages) | v1.0 ---- */
-function hwSidebar() {
-  if (!$('#hw-side').length) {
-    $('body').addClass('hw-has-side').append(
-      '<aside id="hw-side" aria-label="Main">' +
-        '<div class="hw-brand"><div class="hw-logo"><img src="' + HW_BASE + 'logo.png" alt="Holmwood Construction"></div><div class="hw-sub">Estimating</div></div>' +
-        '<a href="#home" data-scenes="scene_1,scene_4,scene_3">Jobs</a>' +
-        '<a href="#rate-library" data-scenes="scene_5">Rate library</a>' +
-      '</aside>');
-  }
-  var sc = hwScene();
-  $('#hw-side a').each(function () {
-    $(this).toggleClass('is-active', String($(this).data('scenes') || '').split(',').indexOf(sc) > -1);
-  });
+function hw2Render() {
+  var n = hw2Numbers(), job = n.job;
+  if (!job.id) { return; }
+  var $m = hwMount(HW.scenes.job);
+  var tabs = [['job', '1 Job &amp; site'], ['est', '2 Estimate'], ['quote', '3 Quote']];
+  $m.html(
+    '<div class="hw-head">' +
+      '<div><div class="hw-crumb"><a href="#home">Jobs</a> › ' + hwEsc(job[HW.f.jobRef]) + '</div>' +
+      '<h1>' + hwEsc(job[HW.f.jobTitle]) + '</h1>' +
+      '<div class="hw-subline">' + hwEsc([job[HW.f.jobType], hwConn(job, HW.f.client)].filter(Boolean).join(' · ')) + '</div></div>' +
+      '<div class="hw-head-r">' +
+        (HW2.tab === 'est' ? '<div class="hw-costhead"><div class="hw-lbl-sm">Cost total (ex VAT, before margin)</div><div class="hw-big">' + hwMoney(n.cost) + '</div></div>'
+          : '<span class="hw-pill">Status: ' + hwEsc(job[HW.f.status]) + '</span><button type="button" class="hw-go" data-tab="est">Build estimate →</button>') +
+      '</div>' +
+    '</div>' +
+    '<div class="hw-tabs" role="tablist">' + tabs.map(function (t) {
+      return '<button type="button" role="tab" data-tab="' + t[0] + '" aria-selected="' + (HW2.tab === t[0]) + '">' + t[1] + '</button>';
+    }).join('') + '</div>' +
+    '<div class="hw-pane">' + (HW2.tab === 'est' ? hw2Estimate(n) : HW2.tab === 'quote' ? hw2Quote(n) : hw2JobSite(n)) + '</div>');
 }
-
-/* ---- HW-JS-09: job page - header, tabs, panes | v1.0 ---- */
-function hwJobLayout() {
-  var $scene = $('#' + HW.jobView).closest('.kn-scene');
-  if (!$scene.length) { return; }
-  var job = hwJob();
-
-  if (!$('#hw-job').length) {
-    $scene.prepend(
-      '<div id="hw-job">' +
-        '<div class="hw-head">' +
-          '<div><div class="hw-crumb"><a href="#home">Jobs</a> › <span id="hw-ref"></span></div>' +
-          '<h1 id="hw-title"></h1><div class="hw-subline" id="hw-subline"></div></div>' +
-          '<div class="hw-head-right"><span class="hw-pill" id="hw-status"></span>' +
-          '<button type="button" class="hw-btn" data-tab="est">Build estimate →</button></div>' +
-        '</div>' +
-        '<div class="hw-tabs" role="tablist">' +
-          '<button type="button" role="tab" data-tab="job">1 Job &amp; site</button>' +
-          '<button type="button" role="tab" data-tab="est">2 Estimate</button>' +
-          '<button type="button" role="tab" data-tab="quote">3 Quote</button>' +
-        '</div>' +
-        '<div class="hw-pane" data-pane="job"><div class="hw-two"><div class="hw-col" id="hw-job-left"></div><div class="hw-col" id="hw-job-right"></div></div></div>' +
-        '<div class="hw-pane" data-pane="est"><div class="hw-est"><div class="hw-rail" id="hw-rail"></div><div class="hw-col" id="hw-est-main"></div></div></div>' +
-        '<div class="hw-pane" data-pane="quote"><div class="hw-quote-wrap" id="hw-quote"></div></div>' +
-      '</div>');
-    $('#' + HW.jobView).appendTo('#hw-job-left');
-    $('#' + HW.reqView).appendTo('#hw-job-right');
-    $('#' + HW.estView).appendTo('#hw-est-main');
-    $scene.find('.kn-view').filter(function () { return !$(this).closest('#hw-job').length; }).appendTo('#hw-job-left');
-    $('#hw-job').on('click', '[data-tab]', function () { hwShowTab($(this).data('tab')); });
-    var saved = null;
-    try { saved = sessionStorage.getItem('hw-tab'); } catch (e) { saved = null; }
-    hwShowTab(saved || 'job');
-  }
-
-  $('#hw-ref').text(job[HW.f.jobRef] || '');
-  $('#hw-title').text(job[HW.f.jobTitle] || '');
-  var client = hwRaw(job, HW.f.client);
-  var clientName = (client && client[0] && client[0].identifier) ? client[0].identifier : '';
-  $('#hw-subline').text([job[HW.f.jobType], clientName].filter(Boolean).join(' · '));
-  $('#hw-status').text('Status: ' + (job[HW.f.status] || ''));
-}
-function hwShowTab(tab) {
-  try { sessionStorage.setItem('hw-tab', tab); } catch (e) { /* ignore */ }
-  $('#hw-job .hw-tabs [data-tab]').each(function () { $(this).attr('aria-selected', $(this).data('tab') === tab ? 'true' : 'false'); });
-  $('#hw-job .hw-pane').each(function () { $(this).toggle($(this).data('pane') === tab); });
-}
-
-/* ---- HW-JS-10: requirements count + estimate rail | v1.0 ---- */
-function hwRail(n) {
-  $('#' + HW.reqView + ' .view-header .hw-count').remove();
-  $('#' + HW.reqView + ' .view-header h2').append(' <span class="hw-count">' + n.notPriced.length + ' of ' + n.reqs.length + ' not priced</span>');
-
-  var secs = Object.keys(n.totals).sort().map(function (s) {
-    var zero = n.totals[s] === 0;
-    return '<a href="#" class="hw-sec' + (zero ? ' hw-zero' : '') + '" data-sec="' + hwEsc(s.charAt(0)) + '"><span>' + hwEsc(s) + '</span><span>' + Math.round(n.totals[s]).toLocaleString('en-GB') + '</span></a>';
+function hw2JobSite(n) {
+  var j = n.job, addr = hwRaw(j, HW.f.addr);
+  var addrTxt = hwAddr(j);
+  function cell(l, v) { return '<div><div class="hw-lbl-sm">' + l + '</div>' + hwEsc(v) + '</div>'; }
+  var rows = n.reqs.map(function (r) {
+    var st = r[HW.f.reqStatus];
+    var cls = { 'Priced': 'ok', 'Partly Priced': 'part', 'Not Priced': 'bad', 'Excluded': 'muted' }[st] || '';
+    return '<tr><td>' + hwEsc(r[HW.f.req]) + '</td><td><select class="hw-st ' + cls + '" data-id="' + r.id + '" aria-label="Priced status">' +
+      ['Priced', 'Partly Priced', 'Not Priced', 'Excluded'].map(function (o) { return '<option' + (o === st ? ' selected' : '') + '>' + o + '</option>'; }).join('') +
+      '</select><div class="hw-note">' + hwEsc(r[HW.f.reqNote]) + '</div></td></tr>';
   }).join('');
-
-  $('#hw-rail').html(
-    '<div class="hw-card hw-costbox"><div class="hw-muted-sm">Cost total (ex VAT, before margin)</div><div class="hw-big">' + hwMoney(n.cost) + '</div></div>' +
-    '<div class="hw-card hw-secs">' + secs + '</div>' +
-    '<div class="hw-card hw-checks"><h2>Checks before quoting</h2>' +
-      '<div class="hw-check"><strong>' + n.notPriced.length + ' client requirements not priced</strong><br>' + hwEsc(n.notPriced.map(function (r) { return r[HW.f.req]; }).join(', ')) + '</div>' +
-      (n.partly.length ? '<div class="hw-check"><strong>' + n.partly.length + ' partly priced</strong><br>' + hwEsc(n.partly.map(function (r) { return r[HW.f.req]; }).join(', ')) + '</div>' : '') +
-      '<div class="hw-check"><strong>No allowance in ' + n.none.length + ' place' + (n.none.length === 1 ? '' : 's') + '</strong><br>' + hwEsc(n.none.join(', ')) + '</div>' +
-      '<div class="hw-check"><strong>Provisional sums ' + hwMoney(n.prov) + '</strong><br>About ' + (n.cost ? Math.round(n.prov / n.cost * 100) : 0) + '% of the cost total.</div>' +
-    '</div>');
-  $('#hw-rail .hw-sec').off('click').on('click', function (e) {
-    e.preventDefault();
-    var el = document.getElementById('hw-sec-' + $(this).data('sec'));
-    if (el) { el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
-  });
+  return '<div class="hw-two">' +
+    '<section class="hw-card"><h2>Job details</h2><div class="hw-grid2">' +
+      cell('Client', hwConn(j, HW.f.client) || '-') + cell('Job type', j[HW.f.jobType]) +
+      cell('Site address', addrTxt) + cell('Status', j[HW.f.status]) +
+      cell('Enquiry received', (j[HW.f.enquiry] || '').split(' ')[0]) + cell('Site visit', j[HW.f.visit]) +
+      cell('Margin', hwNum(hwRaw(j, HW.f.margin)) + '%') + cell('VAT', hwNum(hwRaw(j, HW.f.vat)) + '%') +
+    '</div></section>' +
+    '<section class="hw-card"><div class="hw-cardhead"><h2>Client requirements</h2><span class="hw-warncount">' + n.notPriced.length + ' of ' + n.reqs.length + ' not priced</span></div>' +
+      '<p class="hw-hint">Each line must link to an estimate line or be marked excluded.</p>' +
+      '<table class="hw-table"><thead><tr><th style="width:58%">Requirement</th><th>Priced?</th></tr></thead><tbody>' + rows + '</tbody></table></section>' +
+  '</div>';
 }
+function hw2Estimate(n) {
+  var secs = Object.keys(n.totals).sort();
+  var rail = secs.map(function (s) {
+    return '<a href="#" class="hw-sec' + (n.totals[s] === 0 ? ' zero' : '') + '" data-sec="' + hwEsc(s.charAt(0)) + '"><span>' + hwEsc(s) + '</span><span>' + Math.round(n.totals[s]).toLocaleString('en-GB') + '</span></a>';
+  }).join('');
+  var checks =
+    '<div><strong>' + n.notPriced.length + ' client requirements not priced</strong><br>' + hwEsc(n.notPriced.map(function (r) { return r[HW.f.req]; }).join(', ')) + '<br><a href="#" data-tab="job">Review list</a></div>' +
+    (n.partly.length ? '<div><strong>' + n.partly.length + ' partly priced</strong><br>' + hwEsc(n.partly.map(function (r) { return r[HW.f.req]; }).join(', ')) + '</div>' : '') +
+    '<div><strong>No allowance in ' + n.none.length + ' place' + (n.none.length === 1 ? '' : 's') + '</strong><br>' + hwEsc(n.none.join(', ')) + '</div>' +
+    '<div><strong>Provisional sums ' + hwMoney(n.prov) + '</strong><br>About ' + (n.cost ? Math.round(n.prov / n.cost * 100) : 0) + '% of the cost total.</div>';
 
-/* ---- HW-JS-11: quote tab - branded estimate | v1.0 ---- */
-function hwQuote(n) {
+  var bySec = {};
+  n.lines.forEach(function (r) { var s = hwConn(r, HW.f.section) || 'Unassigned'; (bySec[s] = bySec[s] || []).push(r); });
+  var main = secs.map(function (s) {
+    var lines = bySec[s].sort(function (a, b) { return hwNum(hwRaw(a, HW.f.sort)) - hwNum(hwRaw(b, HW.f.sort)); });
+    var groups = {}, order = [];
+    lines.forEach(function (r) { var g = r[HW.f.subHead] || ''; if (!groups[g]) { groups[g] = []; order.push(g); } groups[g].push(r); });
+    return order.map(function (g) {
+      return '<h3 class="hw-sechead" id="hw-sec-' + hwEsc(s.charAt(0)) + '">' + hwEsc(s) + (g ? ' · ' + hwEsc(g) : '') + '</h3>' +
+        '<table class="hw-table hw-est-t"><thead><tr><th style="width:46%">Item</th><th style="width:8%">Unit</th><th class="r" style="width:14%">Qty</th><th class="r" style="width:15%">Rate £</th><th class="r" style="width:17%">Amount £</th></tr></thead><tbody>' +
+        groups[g].map(function (r) {
+          var t = r[HW.f.lineType];
+          var chip = t === 'Prov Sum' ? ' <span class="hw-chip prov">PROV. SUM</span>' : t === 'No Allowance' ? ' <span class="hw-chip none">NO ALLOWANCE</span>' : '';
+          return '<tr' + (t === 'No Allowance' ? ' class="warn"' : '') + '><td>' + hwEsc(r[HW.f.lineDesc]) + chip + '</td><td>' + hwEsc(r[HW.f.unit]) + '</td>' +
+            '<td class="r"><input class="hw-in" data-id="' + r.id + '" data-f="' + HW.f.qty + '" value="' + hwNum(hwRaw(r, HW.f.qty)) + '" aria-label="Quantity" inputmode="decimal"></td>' +
+            '<td class="r"><input class="hw-in w" data-id="' + r.id + '" data-f="' + HW.f.rate + '" value="' + hwNum(hwRaw(r, HW.f.rate)).toFixed(2) + '" aria-label="Rate" inputmode="decimal"></td>' +
+            '<td class="r">' + hwMoney(hwNum(hwRaw(r, HW.f.amount))).slice(1) + '</td></tr>';
+        }).join('') + '</tbody></table>';
+    }).join('');
+  }).join('');
+  return '<div class="hw-est"><div class="hw-rail"><div class="hw-card hw-secs">' + rail + '</div>' +
+    '<aside class="hw-card hw-checks"><h2>Checks before quoting</h2>' + checks + '</aside></div>' +
+    '<div class="hw-estmain">' + main + '<div class="hw-grand"><span>Estimate cost total (ex VAT, before margin)</span><strong>' + hwMoney(n.cost) + '</strong></div></div></div>';
+}
+function hw2Quote(n) {
   var f = 1 + n.margin / 100, sub = 0;
   var rows = Object.keys(n.totals).sort().map(function (s) {
     var v = Math.round(n.totals[s] * f * 100) / 100; sub += v;
-    return '<tr><td>' + hwEsc(s.charAt(0)) + '</td><td>' + hwEsc(s.slice(2)) + '</td><td class="hw-r">' + (v ? hwMoney(v).slice(1) : '<span class="hw-muted-sm">Excluded</span>') + '</td></tr>';
+    return '<tr><td>' + hwEsc(s.charAt(0)) + '</td><td>' + hwEsc(s.slice(2)) + '</td><td class="r">' + (v ? hwMoney(v).slice(1) : '<span class="hw-lbl-sm">Excluded</span>') + '</td></tr>';
   }).join('');
   sub = Math.round(sub * 100) / 100;
-  var vat = Math.round(sub * n.vat) / 100;
+  var vat = Math.round(sub * n.vat) / 100, j = n.job, client = hwConn(j, HW.f.client);
   var notIncl = n.none.concat(n.excluded.map(function (r) { return r[HW.f.req]; }));
-  var job = n.job, client = hwRaw(job, HW.f.client);
-  var clientName = (client && client[0] && client[0].identifier) ? client[0].identifier : '';
-
-  $('#hw-quote').html(
-    '<div class="hw-quote-side hw-card"><h2>Pricing</h2>' +
-      '<div class="hw-row"><span>Cost total</span><strong>' + hwMoney(n.cost) + '</strong></div>' +
-      '<div class="hw-row"><span>Margin ' + n.margin + '%</span><strong>' + hwMoney(n.mAmt) + '</strong></div>' +
-      '<div class="hw-row"><span>VAT ' + n.vat + '%</span><strong>' + hwMoney(vat) + '</strong></div>' +
-      '<p class="hw-muted-sm">Margin and VAT % are set on the job record.</p>' +
-    '</div>' +
+  return '<div class="hw-quote">' +
+    '<div class="hw-qside"><section class="hw-card"><h2>Pricing</h2>' +
+      '<div class="hw-kv"><span>Cost total</span><strong>' + hwMoney(n.cost) + '</strong></div>' +
+      '<div class="hw-kv"><span>Margin %</span><strong>' + n.margin + '</strong></div>' +
+      '<div class="hw-kv"><span>VAT %</span><strong>' + n.vat + '</strong></div>' +
+      '<p class="hw-hint">Example only. How Roy gets from cost to quote is still to confirm.</p></section>' +
+      '<button type="button" class="hw-go" onclick="window.print()">Download PDF</button>' +
+      '<button type="button" class="hw-ghost" disabled title="Next step">Send to Xero as quote</button></div>' +
     '<article class="hw-doc">' +
-      '<div class="hw-doc-head"><img src="' + HW_BASE + 'logo.png" alt="Holmwood Construction">' +
-        '<div class="hw-doc-co">' + hwEsc(HW.company.name) + '<br>' + hwEsc(HW.company.address) + '<br>' + hwEsc(HW.company.contact) + '</div></div>' +
-      '<div class="hw-doc-meta"><div><div class="hw-doc-h">Estimate</div><div>' + hwEsc(job[HW.f.jobTitle] || '') + '</div></div>' +
-        '<div>' + (clientName ? '<span class="hw-muted-sm">For</span> ' + hwEsc(clientName) + '<br>' : '') + '<span class="hw-muted-sm">Ref</span> ' + hwEsc(job[HW.f.jobRef] || '') + '</div></div>' +
-      '<table class="hw-doc-table"><thead><tr><th>Ref</th><th>Section</th><th class="hw-r">Amount £</th></tr></thead><tbody>' + rows + '</tbody>' +
-        '<tfoot><tr><td></td><td class="hw-r">Subtotal</td><td class="hw-r">' + hwMoney(sub).slice(1) + '</td></tr>' +
-        '<tr><td></td><td class="hw-r">VAT ' + n.vat + '%</td><td class="hw-r">' + hwMoney(vat).slice(1) + '</td></tr>' +
-        '<tr class="hw-doc-total"><td></td><td class="hw-r">Total</td><td class="hw-r">' + hwMoney(sub + vat) + '</td></tr></tfoot></table>' +
-      '<div class="hw-doc-notes"><strong>Provisional sums included:</strong> ' + hwMoney(n.prov) + ' (before margin).<br>' +
-        '<strong>Not included:</strong> ' + hwEsc(notIncl.join(', ')) + '.</div>' +
-    '</article>');
+      '<div class="hw-doc-head"><img src="' + HW_BASE + 'logo.png" alt="Holmwood Construction"><div class="hw-doc-co">' + hwEsc(HW.company.name) + '<br>' + hwEsc(HW.company.address) + '<br>' + hwEsc(HW.company.contact) + '</div></div>' +
+      '<div class="hw-doc-meta"><div><div class="hw-doc-h">Estimate</div>' + hwEsc(j[HW.f.jobTitle]) + '</div>' +
+        '<div>' + (client ? '<span class="hw-lbl-sm">For</span> ' + hwEsc(client) + '<br>' : '') + '<span class="hw-lbl-sm">Site</span> ' + hwEsc(hwAddr(j)) + '<br><span class="hw-lbl-sm">Ref</span> ' + hwEsc(j[HW.f.jobRef]) + '</div></div>' +
+      '<table class="hw-doc-t"><thead><tr><th style="width:12%">Ref</th><th>Section</th><th class="r" style="width:28%">Amount £</th></tr></thead><tbody>' + rows + '</tbody>' +
+        '<tfoot><tr><td></td><td class="r">Subtotal</td><td class="r">' + hwMoney(sub).slice(1) + '</td></tr><tr><td></td><td class="r">VAT ' + n.vat + '%</td><td class="r">' + hwMoney(vat).slice(1) + '</td></tr>' +
+        '<tr class="tot"><td></td><td class="r">Total</td><td class="r">' + hwMoney(sub + vat) + '</td></tr></tfoot></table>' +
+      '<div class="hw-doc-notes"><strong>Provisional sums included:</strong> ' + hwMoney(n.prov) + ' (before margin).<br><strong>Not included:</strong> ' + hwEsc(notIncl.join(', ')) + '.</div>' +
+    '</article></div>';
 }
+// events (bound once)
+$(document).on('click', '#hw-mount [data-tab]', function (e) { e.preventDefault(); HW2.tab = $(this).data('tab'); hw2Render(); window.scrollTo(0, 0); });
+$(document).on('click', '#hw-mount .hw-sec', function (e) {
+  e.preventDefault(); var el = document.getElementById('hw-sec-' + $(this).data('sec')); if (el) { el.scrollIntoView({ behavior: 'smooth' }); }
+});
+$(document).on('change', '#hw-mount .hw-in', function () {
+  var $i = $(this), data = {}; data[$i.data('f')] = hwNum($i.val());
+  $i.addClass('saving');
+  hwSave(HW.scenes.job, HW.views.est, $i.data('id'), data)
+    .then(function () { return hwRefetch(HW.views.est); })
+    .then(function () { hw2Render(); })
+    .fail(function (x) { $i.removeClass('saving').addClass('err'); alertless('Save failed: ' + (x && x.status)); });
+});
+$(document).on('change', '#hw-mount .hw-st', function () {
+  var $s = $(this), data = {}; data[HW.f.reqStatus] = $s.val();
+  hwSave(HW.scenes.job, HW.views.req, $s.data('id'), data)
+    .then(function () { return hwRefetch(HW.views.req); })
+    .then(function () { hw2Render(); })
+    .fail(function (x) { $s.addClass('err'); alertless('Save failed: ' + (x && x.status)); });
+});
+function alertless(msg) { console.warn('[HW]', msg); var $b = $('#hw-bar'); if (!$b.length) { $b = $('<div id="hw-bar" role="alert"></div>').appendTo('body'); } $b.text(msg).show(); setTimeout(function () { $b.fadeOut(); }, 4000); }
+// === END HW BLOCK 2 ==========================================================
 
-/* ---- HW-JS-07: wiring | v1.2 ---- */
-function hwRefresh() {
-  hwSidebar();
-  if (hwScene() !== HW.jobScene || !$('#' + HW.estView).length) { return; }
-  hwJobLayout();
-  hwDecorateEstimate();
-  hwDecorateRequirements();
-  var n = hwNumbers();
-  if (n.lines.length) { hwRail(n); hwQuote(n); }
+// === START HW BLOCK 3 — Jobs list (scene_1) ===================================
+// HW BLOCK 3 — v1.0 (2026-12-23): jobs table drawn from the hidden view_3.
+function hw3Render() {
+  var rows = hwRows(HW.views.jobs);
+  var $m = hwMount(HW.scenes.jobs);
+  $m.html('<div class="hw-head"><div><h1>Jobs</h1><div class="hw-subline">' + rows.length + ' job' + (rows.length === 1 ? '' : 's') + '</div></div></div>' +
+    '<section class="hw-card"><table class="hw-table"><thead><tr><th>Ref</th><th>Job</th><th>Type</th><th>Status</th><th></th></tr></thead><tbody>' +
+    rows.map(function (r) {
+      return '<tr><td>' + hwEsc(r[HW.f.jobRef]) + '</td><td>' + hwEsc(r[HW.f.jobTitle]) + '</td><td>' + hwEsc(r[HW.f.jobType]) + '</td><td><span class="hw-pill">' + hwEsc(r[HW.f.status]) + '</span></td>' +
+        '<td class="r"><a class="hw-go sm" href="#home/job-details/' + r.id + '">Open →</a></td></tr>';
+    }).join('') + '</tbody></table></section>');
 }
-$(document).on('knack-view-render.' + HW.estView + ' knack-view-render.' + HW.reqView + ' knack-view-render.' + HW.jobView, function () {
-  setTimeout(hwRefresh, 50);
+// === END HW BLOCK 3 ==========================================================
+
+// === START HW BLOCK 4 — Rate library (scene_5) ================================
+// HW BLOCK 4 — v1.0 (2026-12-23): rate items by section from the hidden view_8;
+//   Rate is an input saved through the view-based API (view_8).
+function hw4Render() {
+  var rows = hwRows(HW.views.rates), bySec = {}, order = [];
+  rows.forEach(function (r) { var s = hwConn(r, HW.f.itemSection) || 'Unassigned'; if (!bySec[s]) { bySec[s] = []; order.push(s); } bySec[s].push(r); });
+  order.sort();
+  var $m = hwMount(HW.scenes.rates);
+  $m.html('<div class="hw-head"><div><h1>Rate library</h1><div class="hw-subline">' + rows.length + ' standard items · seeded from the BAS schedule for 10 Paddock Wood</div></div></div>' +
+    '<div class="hw-banner"><div><strong>Import your 130 priced jobs</strong><br>Upload the spreadsheets and each rate gets a history: lowest, highest and latest price used.</div></div>' +
+    order.map(function (s) {
+      return '<h3 class="hw-sechead">' + hwEsc(s) + '</h3><table class="hw-table"><thead><tr><th style="width:9%">Code</th><th style="width:51%">Item</th><th style="width:8%">Unit</th><th class="r" style="width:16%">Rate £</th><th style="width:16%">Type</th></tr></thead><tbody>' +
+        bySec[s].map(function (r) {
+          return '<tr><td>' + hwEsc(r[HW.f.itemCode]) + '</td><td>' + hwEsc(r[HW.f.itemDesc]) + '</td><td>' + hwEsc(r[HW.f.itemUnit]) + '</td>' +
+            '<td class="r"><input class="hw-rin w" data-id="' + r.id + '" value="' + hwNum(hwRaw(r, HW.f.itemRate)).toFixed(2) + '" aria-label="Rate" inputmode="decimal"></td><td>' + hwEsc(r[HW.f.itemType]) + '</td></tr>';
+        }).join('') + '</tbody></table>';
+    }).join(''));
+}
+$(document).on('change', '#hw-mount .hw-rin', function () {
+  var $i = $(this), data = {}; data[HW.f.itemRate] = hwNum($i.val());
+  hwSave(HW.scenes.rates, HW.views.rates, $i.data('id'), data)
+    .then(function () { return hwRefetch(HW.views.rates); })
+    .then(function () { hw4Render(); })
+    .fail(function (x) { $i.addClass('err'); alertless('Save failed: ' + (x && x.status)); });
 });
-$(document).on('knack-cell-update.' + HW.estView + ' knack-cell-update.' + HW.reqView, function () {
-  setTimeout(hwRefresh, 300);
-});
-$(document).on('knack-scene-render.any', function () { setTimeout(hwRefresh, 100); });
-// this file loads after Knack may already have rendered the page, so run once now too
-setTimeout(hwRefresh, 200);
+// === END HW BLOCK 4 ==========================================================
+
+// === START HW BLOCK 5 — Wiring (every page) ===================================
+// HW BLOCK 5 — v1.0 (2026-12-23): draws the right block for the scene on
+//   scene render, after the source grids render, and once on load (this file
+//   can arrive after Knack has drawn the page).
+function hwDraw() {
+  hwShell();
+  var sc = hwScene();
+  if (sc === HW.scenes.job && Knack.views[HW.views.est]) { hw2Render(); }
+  else if (sc === HW.scenes.jobs && Knack.views[HW.views.jobs]) { hw3Render(); }
+  else if (sc === HW.scenes.rates && Knack.views[HW.views.rates]) { hw4Render(); }
+}
+$(document).on('knack-scene-render.any', function () { HW2.tab = HW2.tab || 'job'; setTimeout(hwDraw, 60); });
+$(document).on('knack-view-render.any', function () { setTimeout(hwDraw, 60); });
+setTimeout(hwDraw, 200);
+console.log('[HW] knack.js', HW_VERSION);
+// === END HW BLOCK 5 ==========================================================
