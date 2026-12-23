@@ -5,13 +5,15 @@
 // =============================================================================
 
 // === START HW BLOCK 0 — Config, helpers, page version (every page) ==========
+// HW BLOCK 0 — v2.2 (2026-12-23): a saved Qty/Rate/status now redraws the
+//   totals at once (hwApply puts the saved record into the hidden grid).
 // HW BLOCK 0 — v2.1 (2026-12-23): rates with commas read right ('19,754.10'
 //   was read as 19); dates shown UK style (13 Aug 2026).
 // HW BLOCK 0 — v2.0 (2026-12-23): first block-format version (Glen: "everything
 //   needs to be JavaScript", follow the Safehouse blocks + SH_DESIGN_STANDARD).
 //   Holds the scene/view/field keys, money + escape helpers, the view-based
 //   write call, and the page version top right ('Estimating v2.0').
-var HW_VERSION = 'v2.1';
+var HW_VERSION = 'v2.2';
 var HW_BASE = (document.currentScript && document.currentScript.src) ? document.currentScript.src.replace(/knack\.js.*$/, '') : '';
 var HW = {
   scenes: { jobs: 'scene_1', job: 'scene_4', rates: 'scene_5' },
@@ -57,9 +59,15 @@ function hwSave(scene, view, id, data) {
     headers: { 'X-Knack-Application-Id': Knack.application_id, 'X-Knack-REST-API-Key': 'knack', 'Authorization': Knack.getUserToken ? (Knack.getUserToken() || '') : '' }
   });
 }
-function hwRefetch(viewKey) {
-  var v = Knack.views[viewKey];
-  return (v && v.model && v.model.data && v.model.data.fetch) ? v.model.data.fetch() : $.Deferred().resolve().promise();
+// Knack's own fetch doesn't refresh the hidden grids, so the record the save
+// sends back (with Knack's recalculated Amount) is put into the grid's data.
+function hwApply(viewKey, res) {
+  var v = Knack.views[viewKey], rec = res && (res.record || res);
+  if (v && v.model && v.model.data && rec && rec.id) {
+    var m = v.model.data.get ? v.model.data.get(rec.id) : null;
+    if (m && m.set) { m.set(rec); }
+  }
+  return res;
 }
 function hwPageVersion() {
   var el = document.getElementById('hw-pgver');
@@ -234,14 +242,14 @@ $(document).on('change', '#hw-mount .hw-in', function () {
   var $i = $(this), data = {}; data[$i.data('f')] = hwNum($i.val());
   $i.addClass('saving');
   hwSave(HW.scenes.job, HW.views.est, $i.data('id'), data)
-    .then(function () { return hwRefetch(HW.views.est); })
+    .then(function (res) { hwApply(HW.views.est, res); })
     .then(function () { hw2Render(); })
     .fail(function (x) { $i.removeClass('saving').addClass('err'); alertless('Save failed: ' + (x && x.status)); });
 });
 $(document).on('change', '#hw-mount .hw-st', function () {
   var $s = $(this), data = {}; data[HW.f.reqStatus] = $s.val();
   hwSave(HW.scenes.job, HW.views.req, $s.data('id'), data)
-    .then(function () { return hwRefetch(HW.views.req); })
+    .then(function (res) { hwApply(HW.views.req, res); })
     .then(function () { hw2Render(); })
     .fail(function (x) { $s.addClass('err'); alertless('Save failed: ' + (x && x.status)); });
 });
@@ -283,7 +291,7 @@ function hw4Render() {
 $(document).on('change', '#hw-mount .hw-rin', function () {
   var $i = $(this), data = {}; data[HW.f.itemRate] = hwNum($i.val());
   hwSave(HW.scenes.rates, HW.views.rates, $i.data('id'), data)
-    .then(function () { return hwRefetch(HW.views.rates); })
+    .then(function (res) { hwApply(HW.views.rates, res); })
     .then(function () { hw4Render(); })
     .fail(function (x) { $i.addClass('err'); alertless('Save failed: ' + (x && x.status)); });
 });
