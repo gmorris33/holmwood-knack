@@ -1,6 +1,6 @@
 /* =========================================================
    HOLMWOOD ESTIMATING - Knack custom CSS
-   Block: HW-BRAND | v1.0 | 2026-12-23
+   Block: HW-BRAND | v1.1 | 2026-12-23
    Brand: navy #0B347A, blue #0B6FB6 (from Holmwood logo)
    Loaded from GitHub by the loader in the Knack JavaScript box - edit here, not in Knack
    ========================================================= */
@@ -27,6 +27,9 @@ a:hover { color: var(--hw-blue-dark); }
 /* ---- HW-BRAND-02: header & menu ---- */
 .knHeader, #kn-app-header { background: var(--hw-navy) !important; }
 .knHeader .kn-navigation-bar a, #kn-app-header a { color: #E1E9F5 !important; }
+/* v1.1: header title white on navy */
+.knHeader h1, .knHeader h2, .knHeader .kn-title, .knHeader [class*="title"],
+#kn-app-header h1, #kn-app-header .kn-title, #kn-app-header [class*="title"] { color: #FFFFFF !important; }
 .knHeader .kn-navigation-bar .is-active a,
 .knHeader .kn-navigation-bar a:hover { background: var(--hw-blue) !important; color: #fff !important; border-radius: 6px; }
 
