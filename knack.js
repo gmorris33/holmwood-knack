@@ -4,8 +4,8 @@
    in the Knack JavaScript box. Edit here, not in Knack.
    ========================================================= */
 
-/* ---- HW-JS-01: version check | v1.1 | 2026-12-23 ---- */
-var HW_VERSION = 'v1.1 (2026-12-23)';
+/* ---- HW-JS-01: version check | v1.2 | 2026-12-23 ---- */
+var HW_VERSION = 'v1.2 (2026-12-23)';
 console.log('[HW] knack.js loaded', HW_VERSION);
 
 /* ---- HW-JS-02: config (view and field keys) | v1.0 ---- */
@@ -46,12 +46,12 @@ function hwEsc(s) {
   });
 }
 
-/* ---- HW-JS-04: estimate grid - section groups + subtotals + chips | v1.1 ---- */
+/* ---- HW-JS-04: estimate grid - section groups + subtotals + chips | v1.2 ---- */
 function hwDecorateEstimate() {
   var recs = hwRecords(HW.estView);
   var $tbody = $('#' + HW.estView + ' table.kn-table-table tbody');
   if (!$tbody.length || !recs.length) { return; }
-  $tbody.find('tr.hw-group, tr.hw-subtotal').remove();
+  $tbody.find('tr.hw-group, tr.hw-subtotal, tr.hw-grand').remove();
 
   var byId = {}, totals = {};
   recs.forEach(function (r) {
@@ -88,6 +88,12 @@ function hwDecorateEstimate() {
     $lastRow = $(this);
   });
   if ($lastRow && current) { $lastRow.after(hwSubtotalRow(current, totals[current], cols)); }
+
+  // v1.2: hide Knack's own summary row (it sums every number column) and add one grand total
+  $tbody.find('tr.kn-table-totals').hide();
+  $tbody.find('tr.hw-grand').remove();
+  var grand = 0; Object.keys(totals).forEach(function (k) { grand += totals[k]; });
+  $tbody.append('<tr class="hw-grand"><td colspan="' + (cols - 1) + '">Estimate cost total (ex VAT, before margin)</td><td>' + hwMoney(grand) + '</td></tr>');
 }
 function hwSubtotalRow(section, total, cols) {
   return '<tr class="hw-subtotal"><td colspan="' + (cols - 1) + '">' + hwEsc(section) + ' subtotal</td><td>' + hwMoney(total) + '</td></tr>';

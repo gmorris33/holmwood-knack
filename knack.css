@@ -83,3 +83,4 @@ a:hover { color: var(--hw-blue-dark); }
 .hw-status.hw-part { color: var(--hw-warn-ink); }
 .hw-status.hw-bad { color: var(--hw-bad); }
 .hw-status.hw-muted { color: #6B7280; }
+#view_6 tr.hw-grand td { background: var(--hw-navy) !important; color: #fff; font-weight: 700; text-align: right; font-size: 15px; }
