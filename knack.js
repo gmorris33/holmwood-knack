@@ -46,7 +46,7 @@ function hwEsc(s) {
   });
 }
 
-/* ---- HW-JS-04: estimate grid - section groups + subtotals + chips | v1.0 ---- */
+/* ---- HW-JS-04: estimate grid - section groups + subtotals + chips | v1.1 ---- */
 function hwDecorateEstimate() {
   var recs = hwRecords(HW.estView);
   var $tbody = $('#' + HW.estView + ' table.kn-table-table tbody');
@@ -61,6 +61,16 @@ function hwDecorateEstimate() {
   });
   var cols = $tbody.find('tr:first td').length || 9;
   var current = null, $lastRow = null;
+
+  // v1.1: order rows by section, then Sort Order (field_99)
+  var rows = $tbody.find('tr[id]').get().filter(function (tr) { return byId[tr.id]; });
+  rows.sort(function (a, b) {
+    var ra = byId[a.id], rb = byId[b.id];
+    var sa = hwSectionName(ra), sb = hwSectionName(rb);
+    if (sa !== sb) { return sa < sb ? -1 : 1; }
+    return hwNum(ra.field_99_raw !== undefined ? ra.field_99_raw : ra.field_99) - hwNum(rb.field_99_raw !== undefined ? rb.field_99_raw : rb.field_99);
+  });
+  rows.forEach(function (tr) { $tbody.append(tr); });
 
   $tbody.find('tr[id]').each(function () {
     var r = byId[this.id];
