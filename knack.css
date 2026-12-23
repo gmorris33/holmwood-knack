@@ -46,7 +46,7 @@ body.hw-on .kn-scene { padding: 24px 32px 48px; max-width: 1320px; }
    HW CSS 2 — v2.0: page header, tabs, cards, buttons, pills
    ========================================================================= */
 #hw-mount { font-family: Arial, Helvetica, sans-serif; font-size: 14px; }
-#kn-scene_1 #hw-mount .hw-card { width: 100%; }
+#hw-mount { flex: 1 1 100%; width: 100%; min-width: 0; }
 #hw-mount h1 { font-size: 24px; font-weight: 600; color: var(--hw-navy); margin: 4px 0 4px; }
 #hw-mount h2 { font-size: 16px; font-weight: 600; color: var(--hw-navy); margin: 0 0 12px; }
 #hw-mount a { color: var(--hw-blue); }
