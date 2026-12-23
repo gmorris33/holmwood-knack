@@ -356,6 +356,8 @@ function hwDraw() {
 $(document).on('knack-scene-render.any', function () { HW2.tab = HW2.tab || 'job'; setTimeout(hwDraw, 60); });
 $(document).on('knack-view-render.any', function (e, view) { if (view && view.key) { HW_READY[view.key] = true; } setTimeout(hwDraw, 60); });
 $(document).on('knack-scene-render.any', function (e, scene) { (scene && scene.views || []).forEach(function (v) { if (Knack.views[v.key] && $('#' + v.key).length) { HW_READY[v.key] = true; } }); });
+// a new page starts not-ready (its grids are new objects)
+$(window).on('hashchange', function () { HW_READY = {}; });
 // file can arrive after Knack drew the page: anything already on screen is ready
 $('.kn-view[id^="view_"]').each(function () { if (Knack.views[this.id]) { HW_READY[this.id] = true; } });
 setTimeout(hwDraw, 200);
