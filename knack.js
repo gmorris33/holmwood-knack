@@ -5,11 +5,13 @@
 // =============================================================================
 
 // === START HW BLOCK 0 — Config, helpers, page version (every page) ==========
+// HW BLOCK 0 — v2.1 (2026-12-23): rates with commas read right ('19,754.10'
+//   was read as 19); dates shown UK style (13 Aug 2026).
 // HW BLOCK 0 — v2.0 (2026-12-23): first block-format version (Glen: "everything
 //   needs to be JavaScript", follow the Safehouse blocks + SH_DESIGN_STANDARD).
 //   Holds the scene/view/field keys, money + escape helpers, the view-based
 //   write call, and the page version top right ('Estimating v2.0').
-var HW_VERSION = 'v2.0';
+var HW_VERSION = 'v2.1';
 var HW_BASE = (document.currentScript && document.currentScript.src) ? document.currentScript.src.replace(/knack\.js.*$/, '') : '';
 var HW = {
   scenes: { jobs: 'scene_1', job: 'scene_4', rates: 'scene_5' },
@@ -26,7 +28,11 @@ var HW = {
   company: { name: 'Holmwood Construction Ltd', address: '49 Kingsbury Gardens, Dunstable LU5 4PX', contact: '01727 227535 · hertfordshirebuilder.com' }
 };
 function hwMoney(n) { return '£' + (Math.round(n * 100) / 100).toLocaleString('en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
-function hwNum(v) { var n = parseFloat(v); return isNaN(n) ? 0 : n; }
+function hwNum(v) { var n = parseFloat(String(v == null ? '' : v).replace(/[^0-9.\-]/g, '')); return isNaN(n) ? 0 : n; }
+function hwDate(rec, key) {
+  var r = rec[key + '_raw'], d = r && r.iso_timestamp ? new Date(r.iso_timestamp) : null;
+  return d && !isNaN(d) ? d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Europe/London' }) : '';
+}
 function hwRaw(rec, key) { return rec[key + '_raw'] !== undefined ? rec[key + '_raw'] : rec[key]; }
 function hwConn(rec, key) { var r = rec[key + '_raw']; return (r && r[0] && r[0].identifier) ? r[0].identifier : ''; }
 function hwEsc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -150,7 +156,7 @@ function hw2JobSite(n) {
     '<section class="hw-card"><h2>Job details</h2><div class="hw-grid2">' +
       cell('Client', hwConn(j, HW.f.client) || '-') + cell('Job type', j[HW.f.jobType]) +
       cell('Site address', addrTxt) + cell('Status', j[HW.f.status]) +
-      cell('Enquiry received', (j[HW.f.enquiry] || '').split(' ')[0]) + cell('Site visit', j[HW.f.visit]) +
+      cell('Enquiry received', hwDate(j, HW.f.enquiry)) + cell('Site visit', hwDate(j, HW.f.visit)) +
       cell('Margin', hwNum(hwRaw(j, HW.f.margin)) + '%') + cell('VAT', hwNum(hwRaw(j, HW.f.vat)) + '%') +
     '</div></section>' +
     '<section class="hw-card"><div class="hw-cardhead"><h2>Client requirements</h2><span class="hw-warncount">' + n.notPriced.length + ' of ' + n.reqs.length + ' not priced</span></div>' +

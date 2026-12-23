@@ -46,6 +46,7 @@ body.hw-on .kn-scene { padding: 24px 32px 48px; max-width: 1320px; }
    HW CSS 2 — v2.0: page header, tabs, cards, buttons, pills
    ========================================================================= */
 #hw-mount { font-family: Arial, Helvetica, sans-serif; font-size: 14px; }
+#kn-scene_1 #hw-mount .hw-card { width: 100%; }
 #hw-mount h1 { font-size: 24px; font-weight: 600; color: var(--hw-navy); margin: 4px 0 4px; }
 #hw-mount h2 { font-size: 16px; font-weight: 600; color: var(--hw-navy); margin: 0 0 12px; }
 #hw-mount a { color: var(--hw-blue); }
@@ -91,7 +92,7 @@ body.hw-on .kn-scene { padding: 24px 32px 48px; max-width: 1320px; }
    HW CSS 3 — v2.0: tables, inputs, status selects, chips
    ========================================================================= */
 .hw-table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 14px; margin-bottom: 6px; }
-.hw-table th { background: var(--hw-navy); color: #fff; font-weight: 600; padding: 8px 10px; text-align: left; }
+.hw-table th, #hw-mount .hw-table th { background: var(--hw-navy) !important; color: #fff !important; font-weight: 600; padding: 8px 10px; text-align: left; }
 .hw-table th:first-child { border-radius: 6px 0 0 0; }
 .hw-table th:last-child { border-radius: 0 6px 0 0; }
 .hw-table td { padding: 7px 10px; border-bottom: 1px solid var(--hw-line); vertical-align: top; }
@@ -119,6 +120,7 @@ body.hw-on .kn-scene { padding: 24px 32px 48px; max-width: 1320px; }
 .hw-est { display: grid; grid-template-columns: 270px 1fr; gap: 20px; align-items: start; }
 .hw-rail { position: sticky; top: 16px; display: flex; flex-direction: column; gap: 14px; }
 .hw-secs { padding: 6px 0; }
+.hw-sec, #hw-mount a.hw-sec { text-decoration: none !important; }
 .hw-sec { display: flex; justify-content: space-between; gap: 8px; padding: 7px 14px; font-size: 13px; color: var(--hw-ink) !important; text-decoration: none; }
 .hw-sec:hover { background: var(--hw-blue-soft); }
 .hw-sec span:last-child { font-weight: 600; color: var(--hw-navy); }
