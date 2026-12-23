@@ -1,6 +1,6 @@
 /* =========================================================
    HOLMWOOD ESTIMATING - Knack custom CSS
-   Block: HW-BRAND | v1.3 | 2026-12-23
+   Block: HW-BRAND | v1.4 | 2026-12-23
    Brand: navy #0B347A, blue #0B6FB6 (from Holmwood logo)
    Loaded from GitHub by the loader in the Knack JavaScript box - edit here, not in Knack
    ========================================================= */
@@ -145,3 +145,8 @@ body.hw-has-side .kn-scene { max-width: 1280px; margin: 0 auto; padding: 28px 32
   #hw-side, #hw-job .hw-head, #hw-job .hw-tabs, .hw-quote-side { display: none !important; }
   body.hw-has-side #knack-dist_1, body.hw-has-side .kn-content { margin-left: 0; }
 }
+/* v1.4 tidy: hide columns the layout already shows; plain rail links */
+#view_6 th.field_121, #view_6 td.field_121, #view_6 th.field_99, #view_6 td.field_99 { display: none; }
+#view_7 th.field_124, #view_7 td.field_124 { display: none; }
+.hw-sec, .hw-sec:hover { text-decoration: none !important; }
+#hw-job .kn-back-link, #hw-job-left .kn-view:has(a[href="#home"]):not(#view_5) { display: none; }
