@@ -1,6 +1,6 @@
 /* =========================================================
    HOLMWOOD ESTIMATING - Knack custom CSS
-   Block: HW-BRAND | v1.1 | 2026-12-23
+   Block: HW-BRAND | v1.2 | 2026-12-23
    Brand: navy #0B347A, blue #0B6FB6 (from Holmwood logo)
    Loaded from GitHub by the loader in the Knack JavaScript box - edit here, not in Knack
    ========================================================= */
@@ -60,3 +60,26 @@ a:hover { color: var(--hw-blue-dark); }
 /* ---- HW-BRAND-07: detail (totals) panels ---- */
 .kn-details .kn-detail-label { color: var(--hw-muted); font-size: 13px; }
 .kn-details .kn-detail-body { font-weight: 600; }
+
+/* ---- HW-BRAND-08: mock-up panels (injected by knack.js HW-JS-04..06) | v1.0 ---- */
+.hw-panel { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; margin: 0 0 18px; }
+.hw-card { background: #fff; border: 1px solid var(--hw-line); border-radius: 10px; padding: 16px 18px; font-size: 14px; }
+.hw-card h2 { margin: 0 0 10px; font-size: 15px; font-weight: 700; color: var(--hw-ink); }
+.hw-row { display: flex; justify-content: space-between; padding: 5px 0; border-bottom: 1px solid #F1F3F6; }
+.hw-row.hw-total { border-bottom: none; padding-top: 10px; font-size: 17px; color: var(--hw-navy); }
+.hw-checks { background: #FFFBEB; border-color: #FCD34D; }
+.hw-checks h2 { color: var(--hw-warn-ink); }
+.hw-check { padding: 6px 0; line-height: 1.45; color: #374151; }
+.hw-check strong { color: var(--hw-ink); }
+#view_6 tr.hw-group td { background: #E8F1FA !important; color: var(--hw-navy); font-weight: 700; font-size: 13px; text-transform: uppercase; letter-spacing: .03em; }
+#view_6 tr.hw-subtotal td { background: #F8F9FB; font-weight: 700; text-align: right; }
+#view_6 tr.hw-subtotal td:first-child { color: var(--hw-muted); font-weight: 600; }
+#view_6 tr.hw-row-warn td { color: var(--hw-warn-ink); }
+.hw-chip { display: inline-block; font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 4px; }
+.hw-chip-prov { color: #6D28D9; background: #EDE9FE; }
+.hw-chip-none { color: #92400E; background: #FEF3C7; }
+.hw-status { font-weight: 700; }
+.hw-status.hw-ok { color: var(--hw-good); }
+.hw-status.hw-part { color: var(--hw-warn-ink); }
+.hw-status.hw-bad { color: var(--hw-bad); }
+.hw-status.hw-muted { color: #6B7280; }
