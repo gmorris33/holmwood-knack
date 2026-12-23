@@ -160,3 +160,18 @@ body.hw-on .kn-scene { padding: 24px 32px 48px; max-width: 1320px; }
   .hw-quote { display: block; }
   .hw-doc { border: 0; box-shadow: none; padding: 0; }
 }
+
+/* ============================================================================
+   HW CSS 6 — v2.3 (2026-12-23): Job & site left column, site notes, files
+   ========================================================================= */
+.hw-col { display: flex; flex-direction: column; gap: 20px; }
+.hw-notebox { border-left: 3px solid var(--hw-blue); background: #F7F9FC; padding: 10px 12px; border-radius: 0 6px 6px 0; margin-bottom: 10px; font-size: 14px; line-height: 1.45; }
+.hw-notemeta { font-size: 13px; color: var(--hw-sub); margin-bottom: 4px; }
+.hw-go[disabled] { opacity: .6; cursor: not-allowed; }
+.hw-tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 10px; }
+.hw-tile { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; min-height: 96px;
+  border: 1px solid var(--hw-line); border-radius: 8px; text-align: center; font-size: 13px; color: var(--hw-ink) !important; text-decoration: none !important; padding: 8px; }
+.hw-tile img { width: 100%; height: 70px; object-fit: cover; border-radius: 4px; }
+.hw-tile.empty { border-style: dashed; color: var(--hw-sub) !important; background: #FAFBFC; }
+.hw-tile-ic { font-size: 18px; font-weight: 700; color: var(--hw-blue); }
+#kn-scene_4 #hw-mount .hw-cardhead h2 { margin-bottom: 12px; }

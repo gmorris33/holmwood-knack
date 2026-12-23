@@ -13,16 +13,18 @@
 //   needs to be JavaScript", follow the Safehouse blocks + SH_DESIGN_STANDARD).
 //   Holds the scene/view/field keys, money + escape helpers, the view-based
 //   write call, and the page version top right ('Estimating v2.0').
-var HW_VERSION = 'v2.2';
+var HW_VERSION = 'v2.3';
 var HW_BASE = (document.currentScript && document.currentScript.src) ? document.currentScript.src.replace(/knack\.js.*$/, '') : '';
 var HW = {
   scenes: { jobs: 'scene_1', job: 'scene_4', rates: 'scene_5' },
-  views: { jobs: 'view_3', job: 'view_5', est: 'view_6', req: 'view_7', rates: 'view_8' },
+  views: { jobs: 'view_3', job: 'view_5', est: 'view_6', req: 'view_7', rates: 'view_8', notes: 'view_9', files: 'view_10' },
   f: {
     jobRef: 'field_57', jobTitle: 'field_58', addr: 'field_59', jobType: 'field_60', status: 'field_61',
     enquiry: 'field_62', visit: 'field_63', margin: 'field_64', vat: 'field_65', client: 'field_117',
     lineDesc: 'field_93', subHead: 'field_94', unit: 'field_95', qty: 'field_96', rate: 'field_97',
     lineType: 'field_98', sort: 'field_99', section: 'field_121', amount: 'field_125',
+    noteDate: 'field_74', note: 'field_75', noteSrc: 'field_76',
+    fileCap: 'field_83', fileType: 'field_84', file: 'field_85', photo: 'field_86',
     req: 'field_106', area: 'field_107', reqStatus: 'field_108', reqNote: 'field_109',
     itemCode: 'field_43', itemDesc: 'field_44', itemUnit: 'field_45', itemRate: 'field_46',
     itemType: 'field_47', itemLabour: 'field_48', itemSource: 'field_49', itemSection: 'field_116'
@@ -106,6 +108,9 @@ function hwMount(sceneKey) {
 // === END HW BLOCK 1 ==========================================================
 
 // === START HW BLOCK 2 — Job page (scene_4): Job & site / Estimate / Quote ====
+// HW BLOCK 2 — v1.1 (2026-12-23): Site notes (view_9, newest first, Voice /
+//   Typed chip) and Drawings & photos (view_10, with empty slots for the
+//   architect drawings, structural drawings and site photos) on Job & site.
 // HW BLOCK 2 — v1.0 (2026-12-23): the approved mock-up, drawn in JS from the
 //   hidden grids (view_5 job, view_6 estimate lines, view_7 requirements).
 //   Qty and Rate are inputs; a change saves through the view-based API
@@ -160,17 +165,45 @@ function hw2JobSite(n) {
       ['Priced', 'Partly Priced', 'Not Priced', 'Excluded'].map(function (o) { return '<option' + (o === st ? ' selected' : '') + '>' + o + '</option>'; }).join('') +
       '</select><div class="hw-note">' + hwEsc(r[HW.f.reqNote]) + '</div></td></tr>';
   }).join('');
-  return '<div class="hw-two">' +
+  return '<div class="hw-two"><div class="hw-col">' +
     '<section class="hw-card"><h2>Job details</h2><div class="hw-grid2">' +
       cell('Client', hwConn(j, HW.f.client) || '-') + cell('Job type', j[HW.f.jobType]) +
       cell('Site address', addrTxt) + cell('Status', j[HW.f.status]) +
       cell('Enquiry received', hwDate(j, HW.f.enquiry)) + cell('Site visit', hwDate(j, HW.f.visit)) +
       cell('Margin', hwNum(hwRaw(j, HW.f.margin)) + '%') + cell('VAT', hwNum(hwRaw(j, HW.f.vat)) + '%') +
-    '</div></section>' +
+    '</div></section>' + hw2Notes() + hw2Files() + '</div>' +
     '<section class="hw-card"><div class="hw-cardhead"><h2>Client requirements</h2><span class="hw-warncount">' + n.notPriced.length + ' of ' + n.reqs.length + ' not priced</span></div>' +
       '<p class="hw-hint">Each line must link to an estimate line or be marked excluded.</p>' +
       '<table class="hw-table"><thead><tr><th style="width:58%">Requirement</th><th>Priced?</th></tr></thead><tbody>' + rows + '</tbody></table></section>' +
   '</div>';
+}
+function hw2Notes() {
+  var notes = hwRows(HW.views.notes).slice().sort(function (a, b) {
+    return ((b[HW.f.noteDate + '_raw'] || {}).unix_timestamp || 0) - ((a[HW.f.noteDate + '_raw'] || {}).unix_timestamp || 0);
+  });
+  return '<section class="hw-card"><div class="hw-cardhead"><h2>Site notes</h2>' +
+    '<button type="button" class="hw-go sm" disabled title="Next step: Roy dictates on site, the note lands here">🎙 Dictate a note</button></div>' +
+    (notes.length ? notes.map(function (n) {
+      return '<div class="hw-notebox"><div class="hw-notemeta">' + hwEsc(hwDate(n, HW.f.noteDate)) +
+        ' <span class="hw-chip ' + (n[HW.f.noteSrc] === 'Voice' ? 'prov' : 'none') + '">' + hwEsc((n[HW.f.noteSrc] || '').toUpperCase()) + '</span></div>' +
+        '<div>' + hwEsc(n[HW.f.note]) + '</div></div>';
+    }).join('') : '<p class="hw-hint">No notes yet.</p>') + '</section>';
+}
+function hw2Files() {
+  var files = hwRows(HW.views.files);
+  var slots = ['Architect drawings', 'Structural drawings', 'Site photos'];
+  var tiles = files.map(function (f) {
+    var ph = f[HW.f.photo + '_raw'], fl = f[HW.f.file + '_raw'];
+    var url = (ph && (ph.thumb_url || ph.url)) || (fl && fl.url) || '';
+    return '<a class="hw-tile" href="' + hwEsc((ph && ph.url) || (fl && fl.url) || '#') + '" target="_blank" rel="noopener">' +
+      (ph && url ? '<img src="' + hwEsc(url) + '" alt="">' : '<span class="hw-tile-ic">PDF</span>') +
+      '<span>' + hwEsc(f[HW.f.fileCap] || f[HW.f.fileType]) + '</span></a>';
+  }).join('');
+  var have = files.map(function (f) { return f[HW.f.fileType]; });
+  var empty = slots.filter(function (s) { return !have.some(function (h) { return h && s.toLowerCase().indexOf(String(h).toLowerCase().split(' ')[0]) > -1; }); })
+    .map(function (s) { return '<div class="hw-tile empty"><span class="hw-tile-ic">+</span><span>' + s + '</span></div>'; }).join('');
+  return '<section class="hw-card"><h2>Drawings &amp; photos</h2><div class="hw-tiles">' + tiles + empty + '</div>' +
+    '<p class="hw-hint">Waiting on the architect drawings and Roy\'s site notes.</p></section>';
 }
 function hw2Estimate(n) {
   var secs = Object.keys(n.totals).sort();
