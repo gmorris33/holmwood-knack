@@ -180,5 +180,6 @@ body.hw-on .kn-scene { padding: 24px 32px 48px; max-width: 1320px; }
    HW CSS 7 — v2.7 (2026-12-23): content starts next to the sidebar on wide
    screens (Knack was centring it, leaving a gap - Glen's screenshot).
    ========================================================================= */
-body.hw-on .kn-content, body.hw-on #knack-body .kn-content > div, body.hw-on .kn-scene { margin-left: 0 !important; margin-right: auto !important; }
-body.hw-on #knack-body { padding-left: 0 !important; }
+body.hw-on #knack-body { margin-left: 230px !important; padding-left: 0 !important; }
+body.hw-on #knack-body .kn-content { margin-left: 0 !important; margin-right: 0 !important; max-width: none !important; width: auto !important; }
+body.hw-on .kn-scene { margin-left: 0 !important; margin-right: auto !important; }

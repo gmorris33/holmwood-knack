@@ -13,7 +13,7 @@
 //   needs to be JavaScript", follow the Safehouse blocks + SH_DESIGN_STANDARD).
 //   Holds the scene/view/field keys, money + escape helpers, the view-based
 //   write call, and the page version top right ('Estimating v2.0').
-var HW_VERSION = 'v2.7';
+var HW_VERSION = 'v2.8';
 var HW_BASE = (document.currentScript && document.currentScript.src) ? document.currentScript.src.replace(/knack\.js.*$/, '') : '';
 var HW = {
   scenes: { jobs: 'scene_1', job: 'scene_4', rates: 'scene_5' },
