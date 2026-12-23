@@ -13,7 +13,7 @@
 //   needs to be JavaScript", follow the Safehouse blocks + SH_DESIGN_STANDARD).
 //   Holds the scene/view/field keys, money + escape helpers, the view-based
 //   write call, and the page version top right ('Estimating v2.0').
-var HW_VERSION = 'v2.5';
+var HW_VERSION = 'v2.6';
 var HW_BASE = (document.currentScript && document.currentScript.src) ? document.currentScript.src.replace(/knack\.js.*$/, '') : '';
 var HW = {
   scenes: { jobs: 'scene_1', job: 'scene_4', rates: 'scene_5' },
@@ -334,18 +334,30 @@ $(document).on('change', '#hw-mount .hw-rin', function () {
 // === END HW BLOCK 4 ==========================================================
 
 // === START HW BLOCK 5 — Wiring (every page) ===================================
+// HW BLOCK 5 — v1.1 (2026-12-23): job page waits until all 5 source grids have
+//   rendered ('Loading job…' until then).
 // HW BLOCK 5 — v1.0 (2026-12-23): draws the right block for the scene on
 //   scene render, after the source grids render, and once on load (this file
 //   can arrive after Knack has drawn the page).
+// a page is drawn only once every source grid on it has rendered, so it is
+// never drawn from half-loaded data (no £0.00 flash on the way in)
+var HW_READY = {};
+function hwReady(keys) { return keys.every(function (k) { return HW_READY[k]; }); }
 function hwDraw() {
   hwShell();
   var sc = hwScene();
-  if (sc === HW.scenes.job && Knack.views[HW.views.est]) { hw2Render(); }
+  if (sc === HW.scenes.job && !hwReady([HW.views.job, HW.views.est, HW.views.req, HW.views.notes, HW.views.files])) {
+    hwMount(HW.scenes.job).html('<p class="hw-hint" style="padding:40px 0">Loading job…</p>'); return;
+  }
+  if (sc === HW.scenes.job) { hw2Render(); }
   else if (sc === HW.scenes.jobs && Knack.views[HW.views.jobs]) { hw3Render(); }
   else if (sc === HW.scenes.rates && Knack.views[HW.views.rates]) { hw4Render(); }
 }
 $(document).on('knack-scene-render.any', function () { HW2.tab = HW2.tab || 'job'; setTimeout(hwDraw, 60); });
-$(document).on('knack-view-render.any', function () { setTimeout(hwDraw, 60); });
+$(document).on('knack-view-render.any', function (e, view) { if (view && view.key) { HW_READY[view.key] = true; } setTimeout(hwDraw, 60); });
+$(document).on('knack-scene-render.any', function (e, scene) { (scene && scene.views || []).forEach(function (v) { if (Knack.views[v.key] && $('#' + v.key).length) { HW_READY[v.key] = true; } }); });
+// file can arrive after Knack drew the page: anything already on screen is ready
+$('.kn-view[id^="view_"]').each(function () { if (Knack.views[this.id]) { HW_READY[this.id] = true; } });
 setTimeout(hwDraw, 200);
 console.log('[HW] knack.js', HW_VERSION);
 // === END HW BLOCK 5 ==========================================================
