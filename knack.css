@@ -1,0 +1,59 @@
+/* =========================================================
+   HOLMWOOD ESTIMATING - Knack custom CSS
+   Block: HW-BRAND | v1.0 | 2026-12-23
+   Brand: navy #0B347A, blue #0B6FB6 (from Holmwood logo)
+   Loaded from GitHub by the loader in the Knack JavaScript box - edit here, not in Knack
+   ========================================================= */
+
+/* ---- HW-BRAND-01: base ---- */
+:root {
+  --hw-navy: #0B347A;
+  --hw-blue: #0B6FB6;
+  --hw-blue-dark: #095A94;
+  --hw-ground: #F4F5F7;
+  --hw-line: #E2E5EA;
+  --hw-ink: #111827;
+  --hw-muted: #4B5563;
+  --hw-warn-bg: #FEF3C7;
+  --hw-warn-ink: #92400E;
+  --hw-bad: #B91C1C;
+  --hw-good: #166534;
+}
+body, #knack-body { background: var(--hw-ground); color: var(--hw-ink); }
+#knack-dist_1, .kn-content { font-family: Inter, system-ui, -apple-system, "Segoe UI", sans-serif; }
+a { color: var(--hw-blue); }
+a:hover { color: var(--hw-blue-dark); }
+
+/* ---- HW-BRAND-02: header & menu ---- */
+.knHeader, #kn-app-header { background: var(--hw-navy) !important; }
+.knHeader .kn-navigation-bar a, #kn-app-header a { color: #E1E9F5 !important; }
+.knHeader .kn-navigation-bar .is-active a,
+.knHeader .kn-navigation-bar a:hover { background: var(--hw-blue) !important; color: #fff !important; border-radius: 6px; }
+
+/* ---- HW-BRAND-03: page titles & views ---- */
+.kn-scene h1, .kn-title { color: var(--hw-ink); font-weight: 700; }
+.kn-view { background: #fff; border: 1px solid var(--hw-line); border-radius: 10px; padding: 16px 18px; margin-bottom: 18px; }
+.kn-view .view-header h2 { font-size: 16px; font-weight: 600; color: var(--hw-ink); }
+
+/* ---- HW-BRAND-04: buttons ---- */
+.kn-button.is-primary, .kn-submit button, .kn-button:not(.is-secondary) {
+  background: var(--hw-blue) !important; border-color: var(--hw-blue) !important;
+  color: #fff !important; border-radius: 6px; font-weight: 600; min-height: 40px;
+}
+.kn-button.is-primary:hover, .kn-submit button:hover { background: var(--hw-blue-dark) !important; }
+
+/* ---- HW-BRAND-05: tables ---- */
+.kn-table table { border-collapse: separate; border-spacing: 0; border: 1px solid var(--hw-line); border-radius: 8px; overflow: hidden; }
+.kn-table thead th { background: #F8F9FB !important; color: var(--hw-muted); font-size: 12px; text-transform: uppercase; letter-spacing: .04em; font-weight: 600; }
+.kn-table td { border-color: var(--hw-line) !important; vertical-align: top; }
+.kn-table tr.kn-table-group td { background: #E8F1FA !important; color: var(--hw-navy); font-weight: 700; }
+.kn-table tr.kn-table-totals td { background: #F8F9FB; font-weight: 700; }
+
+/* ---- HW-BRAND-06: status colours ----
+   Done with Knack column Display Rules (no CSS needed):
+   Not Priced = red #B91C1C, Partly Priced = amber #92400E,
+   Priced = green #166534, Excluded = grey #6B7280 */
+
+/* ---- HW-BRAND-07: detail (totals) panels ---- */
+.kn-details .kn-detail-label { color: var(--hw-muted); font-size: 13px; }
+.kn-details .kn-detail-body { font-weight: 600; }
