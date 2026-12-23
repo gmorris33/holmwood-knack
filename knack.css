@@ -175,3 +175,10 @@ body.hw-on .kn-scene { padding: 24px 32px 48px; max-width: 1320px; }
 .hw-tile.empty { border-style: dashed; color: var(--hw-sub) !important; background: #FAFBFC; }
 .hw-tile-ic { font-size: 18px; font-weight: 700; color: var(--hw-blue); }
 #kn-scene_4 #hw-mount .hw-cardhead h2 { margin-bottom: 12px; }
+
+/* ============================================================================
+   HW CSS 7 — v2.7 (2026-12-23): content starts next to the sidebar on wide
+   screens (Knack was centring it, leaving a gap - Glen's screenshot).
+   ========================================================================= */
+body.hw-on .kn-content, body.hw-on #knack-body .kn-content > div, body.hw-on .kn-scene { margin-left: 0 !important; margin-right: auto !important; }
+body.hw-on #knack-body { padding-left: 0 !important; }
