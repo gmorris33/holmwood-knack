@@ -13,7 +13,7 @@
 //   needs to be JavaScript", follow the Safehouse blocks + SH_DESIGN_STANDARD).
 //   Holds the scene/view/field keys, money + escape helpers, the view-based
 //   write call, and the page version top right ('Estimating v2.0').
-var HW_VERSION = 'v2.3';
+var HW_VERSION = 'v2.4';
 var HW_BASE = (document.currentScript && document.currentScript.src) ? document.currentScript.src.replace(/knack\.js.*$/, '') : '';
 var HW = {
   scenes: { jobs: 'scene_1', job: 'scene_4', rates: 'scene_5' },
@@ -34,8 +34,11 @@ var HW = {
 function hwMoney(n) { return '£' + (Math.round(n * 100) / 100).toLocaleString('en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
 function hwNum(v) { var n = parseFloat(String(v == null ? '' : v).replace(/[^0-9.\-]/g, '')); return isNaN(n) ? 0 : n; }
 function hwDate(rec, key) {
-  var r = rec[key + '_raw'], d = r && r.iso_timestamp ? new Date(r.iso_timestamp) : null;
-  return d && !isNaN(d) ? d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Europe/London' }) : '';
+  // Knack's own date text (MM/DD/YYYY) is the date Roy sees; the ISO time can
+  // fall on the day before, so read the text, not the timestamp.
+  var r = rec[key + '_raw'], m = r && r.date ? String(r.date).match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/) : null;
+  if (!m) { return ''; }
+  return +m[2] + ' ' + ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][+m[1] - 1] + ' ' + m[3];
 }
 function hwRaw(rec, key) { return rec[key + '_raw'] !== undefined ? rec[key + '_raw'] : rec[key]; }
 function hwConn(rec, key) { var r = rec[key + '_raw']; return (r && r[0] && r[0].identifier) ? r[0].identifier : ''; }
